@@ -730,13 +730,21 @@ in
       ${herdrCommand} integration install opencode
       ${herdrCommand} integration install pi
 
-      # Herdr writes an absolute Claude hook path and may append the same hook again.
-      # Keep the tracked settings portable and the SessionStart hooks idempotent.
+      # Herdr and GStack register Claude hooks with absolute paths.
+      # Keep the tracked settings portable and deduplicate Herdr SessionStart hooks.
       portable_claude_settings="$(${pkgs.coreutils}/bin/mktemp)"
       ${pkgs.jq}/bin/jq '
         (.hooks.SessionStart[]?.hooks[]?
           | select((.command? // "") | contains("herdr-agent-state.sh"))
           | .command) = "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session"
+        | (.hooks[]?[]?
+          | select((._gstack_source? // "") | startswith("gstack-"))
+          | .hooks[]?
+          | select(.type == "command" and (.command | type == "string") and (has("args") | not))
+          | .command) |= sub(
+            "^/(.*/)?\\.claude/skills/gstack/hosts/claude/hooks/(?<hook>[A-Za-z0-9._-]+)$";
+            "\"$HOME/.claude/skills/gstack/hosts/claude/hooks/\(.hook)\""
+          )
         | .hooks.SessionStart |= reduce .[] as $hook (
             [];
             if any(.[]; . == $hook) then . else . + [$hook] end

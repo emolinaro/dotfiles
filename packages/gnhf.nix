@@ -2,10 +2,10 @@
 { callPackage, lib }:
 callPackage ./npm-tool.nix {
   pname = "gnhf";
-  version = "0.1.51";
+  version = "0.1.53";
   entryPoint = "dist/cli.mjs";
-  hash = "sha256-8rrtCWz0npY+V4tsd37SESPlIfElAN69lCIend0Yoew=";
-  depsHash = "sha256-uQdWHrRvwa2kEEexVzI5ocMM7sgESe5ftzVu7Cb0bR8=";
+  hash = "sha256-gKTVLBd8lRKnl/swfQGyEdyyUQ+2JVV/OGsHo81RDoA=";
+  depsHash = "sha256-9N350bEyqMxAxvQLnp2nStjxLPwebL58aaI7N2w4siI=";
   description = "Give coding agents a verification loop they must satisfy";
   homepage = "https://github.com/kunchenguid/gnhf";
 }

@@ -2,10 +2,10 @@
 { callPackage, lib }:
 callPackage ./npm-tool.nix {
   pname = "quota-axi";
-  version = "0.1.69";
+  version = "0.1.71";
   entryPoint = "dist/bin/quota-axi.js";
-  hash = "sha256-1pSKI20ggK811yHtFGBViHpZDj3yP/a7lmVO6zyiaPU=";
-  depsHash = "sha256-OUcoX6cHkFidnVSbSrOmw1KaHyybP1BdMoN2YNjELwo=";
+  hash = "sha256-+q5UlKni+gYT5p5ZGdlqSb44g/1Ghifijsgf9kTnxx8=";
+  depsHash = "sha256-0ZT6BRcCN1XaGvTx3zAqZzgxir1uYwGPxTv4qzNP2TU=";
   description = "Report local AI provider quota windows";
   homepage = "https://github.com/kunchenguid/quota-axi";
 }

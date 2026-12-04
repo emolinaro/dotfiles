@@ -57,7 +57,6 @@
     casks = [
       "claude-code"
       "codex"
-      "opensuperwhisper"
       "orbstack"
       "wezterm"
     ];
