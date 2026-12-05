@@ -349,10 +349,9 @@ pattern as the release packages:
 ./update-npm-tool.sh quota-axi 0.1.68   # pin an explicit version
 ```
 
-The script resolves the version, prefetches the tarball, learns the dependency
-hash by building, rewrites `packages/<tool>.nix`, and prints the diff. Nothing
-in `flake.nix` changes, and `nix flake update` no longer invalidates these
-tools.
+The script refreshes both hashes even when the version is already pinned. It
+prefetches the tarball, learns the runtime dependency hash by building on the
+current platform, and writes `packages/<tool>.nix` after verifying the build.
 
 Home Manager installs `chrome-devtools-axi`, `gh-axi`, `lavish-axi`,
 `quota-axi`, and `tasks-axi` on `PATH` after a rebuild, and links the skills

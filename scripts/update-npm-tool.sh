@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update an npm-packaged tool in packages/ to a newer published version.
+# Update an npm-packaged tool in packages/ or refresh its existing pins.
 #
 # Usage:
 #   update-npm-tool.sh <tool> [version]
@@ -10,7 +10,7 @@
 # then rewrites the three pins in packages/<tool>.nix: version, tarball hash,
 # and runtime dependency hash. The dependency hash can only be learned by
 # building, so the script builds once with a placeholder and reads the real
-# hash back from nix.
+# hash back from nix. This also runs when the target version is already pinned.
 #
 # Review the printed diff afterwards and run ./rebuild.sh to apply.
 set -euo pipefail
@@ -44,7 +44,7 @@ if ! grep -q 'npm-tool\.nix' "$nix_file"; then
   exit 1
 fi
 
-for cmd in curl jq nix; do
+for cmd in curl jq nix python3; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "Error: required command not on PATH: $cmd" >&2
     exit 1
@@ -81,11 +81,10 @@ else
 fi
 
 if [[ "$new_version" == "$current_version" ]]; then
-  echo "$tool is already pinned at $current_version; nothing to do."
-  exit 0
+  echo "==> Refreshing hashes for $tool $current_version"
+else
+  echo "==> Updating $tool from $current_version to $new_version"
 fi
-
-echo "==> Updating $tool from $current_version to $new_version"
 
 # --- Tarball hash -------------------------------------------------------------
 
@@ -102,9 +101,14 @@ fi
 
 # --- Dependency hash ----------------------------------------------------------
 
-# Replace the pins with the new version and tarball hash, plus a placeholder
-# dependency hash, then build once so nix reports the real dependency hash.
-python3 - "$nix_file" "$new_version" "$new_hash" <<'PY'
+# Build a candidate so a failed refresh leaves the existing pins intact.
+work_dir="$(mktemp -d "$ROOT/packages/.npm-tool-update.XXXXXX")"
+trap 'rm -rf -- "$work_dir"' EXIT
+candidate="$work_dir/$tool.nix"
+cp -p "$nix_file" "$candidate"
+cp "$ROOT/packages/npm-tool.nix" "$work_dir/npm-tool.nix"
+
+python3 - "$candidate" "$new_version" "$new_hash" <<'PY'
 import re, sys
 path, version, tarball_hash = sys.argv[1:4]
 text = open(path).read()
@@ -114,26 +118,38 @@ text = re.sub(r'^(\s*)depsHash = "[^"]*";$', r'\1depsHash = lib.fakeHash;', text
 open(path, 'w').write(text)
 PY
 
-echo "==> Installing the runtime dependencies to learn their hash"
-build_output="$(
-  nix build --impure --no-link --print-out-paths --expr "
+build_candidate() {
+  NPM_TOOL_UPDATE_ROOT="$ROOT" NPM_TOOL_UPDATE_RECIPE="$candidate" \
+    nix build --impure --no-link --print-out-paths --expr '
     let
-      flake = builtins.getFlake \"$ROOT\";
-      pkgs = flake.inputs.nixpkgs.legacyPackages.\${builtins.currentSystem};
+      flake = builtins.getFlake (builtins.getEnv "NPM_TOOL_UPDATE_ROOT");
+      system = builtins.currentSystem;
+      nixpkgs = if flake.inputs.nixpkgs.lib.hasSuffix "-darwin" system
+        then flake.inputs.nixpkgs
+        else flake.inputs.nixpkgs-linux;
+      pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
     in
-    pkgs.callPackage $nix_file { }
-  " 2>&1 || true
+    pkgs.callPackage (builtins.toPath (builtins.getEnv "NPM_TOOL_UPDATE_RECIPE")) { }
+  '
+}
+
+echo "==> Installing the runtime dependencies to learn their hash"
+build_output="$(build_candidate 2>&1 || true)"
+new_deps_hash="$(
+  printf '%s\n' "$build_output" |
+    awk -v drv="-$tool-runtime-deps-$new_version.drv" '
+      /hash mismatch in fixed-output derivation/ { matches = index($0, drv) }
+      matches && $1 == "got:" { print $2; exit }
+    '
 )"
-new_deps_hash="$(printf '%s\n' "$build_output" | sed -n 's/^ *got: *//p' | head -n 1)"
 
 if [[ -z "$new_deps_hash" ]]; then
   echo "Error: could not determine the dependency hash for $tool." >&2
   printf '%s\n' "$build_output" | tail -n 20 >&2
-  echo "The version and tarball hash were updated; revert $nix_file if you do not want that." >&2
   exit 1
 fi
 
-python3 - "$nix_file" "$new_deps_hash" <<'PY'
+python3 - "$candidate" "$new_deps_hash" <<'PY'
 import re, sys
 path, deps_hash = sys.argv[1:3]
 text = open(path).read()
@@ -142,18 +158,16 @@ open(path, 'w').write(text)
 PY
 
 echo "==> Rebuilding $tool with the new pins"
-built_path="$(
-  nix build --impure --no-link --print-out-paths --expr "
-    let
-      flake = builtins.getFlake \"$ROOT\";
-      pkgs = flake.inputs.nixpkgs.legacyPackages.\${builtins.currentSystem};
-    in
-    pkgs.callPackage $nix_file { }
-  "
-)"
+built_path="$(build_candidate)"
 echo "==> $built_path/bin/$tool --version"
 "$built_path/bin/$tool" --version
 
+if cmp -s "$candidate" "$nix_file"; then
+  echo "$tool $new_version already has the current hashes."
+  exit 0
+fi
+
+mv -f "$candidate" "$nix_file"
 echo "==> Diff to review:"
 git -C "$ROOT" --no-pager diff -- "$nix_file"
 echo "Run ./rebuild.sh to apply."
