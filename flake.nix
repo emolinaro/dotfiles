@@ -20,12 +20,8 @@
     herdr.inputs.nixpkgs.follows = "nixpkgs-linux";
 
     # Lock agent workflows so rebuilds do not silently pull new behavior.
-    gstack = {
-      url = "github:garrytan/gstack";
-      flake = false;
-    };
-    superpowers = {
-      url = "github:obra/superpowers";
+    em-skills = {
+      url = "github:emolinaro/em-skills";
       flake = false;
     };
   };
@@ -40,8 +36,7 @@
       nixpkgs-agents,
       nixpkgs-linux,
       herdr,
-      gstack,
-      superpowers,
+      em-skills,
     }:
     let
       agentRegistry = import ./runtime/nono-agents.nix;
@@ -177,8 +172,8 @@
           gnhf-package = pkgs.callPackage ./tests/gnhf-package.nix {
             gnhfPackage = gnhfPackageFor system;
           };
-          gstack-checkout-migration = pkgs.callPackage ./tests/gstack-checkout-migration.nix {
-            migrationPackage = pkgs.callPackage ./runtime/gstack-checkout-migration.nix { };
+          em-skills = pkgs.callPackage ./tests/em-skills.nix {
+            emSkills = em-skills;
           };
           nono-package = pkgs.callPackage ./tests/nono-package.nix {
             nonoPackage = nonoPackageFor system;
@@ -241,6 +236,7 @@
         {
           inherit username homeDirectory herdrPackage;
           agentPkgs = agentPkgsFor system;
+          emSkills = em-skills;
           axiToolsPackage = axiTools;
           gnhfPackage = gnhfPackageFor system;
           nonoPackage = nonoPackageFor system;
@@ -251,10 +247,7 @@
           ghAxiSkill = "${axiTools}/lib/node_modules/gh-axi/skills/gh-axi";
           lavishSkill = "${axiTools}/lib/node_modules/lavish-axi/skills/lavish";
           quotaAxiSkill = "${axiTools}/lib/node_modules/quota-axi/skills/quota-axi";
-          superpowersSkill = "${superpowers}/skills";
           tasksAxiSkill = "${axiTools}/lib/node_modules/tasks-axi/skills/tasks-axi";
-          gstackRev = gstack.rev;
-          superpowersRev = superpowers.rev;
         };
       mkLinuxHome =
         system:

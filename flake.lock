@@ -17,19 +17,19 @@
         "type": "github"
       }
     },
-    "gstack": {
+    "em-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796405954,
-        "narHash": "sha256-Ak56C/J1SZuq65Wdarfd7Zz5IcBK5GA3MkmQyRWH9KE=",
-        "owner": "garrytan",
-        "repo": "gstack",
-        "rev": "bb49fa6b71e28bccd4630a7191c51a52e840f9ea",
+        "lastModified": 1796644180,
+        "narHash": "sha256-OG6bCzNSjfS1/FcKz86YL5Nhv+nFCi852ICV80xDJ6U=",
+        "owner": "emolinaro",
+        "repo": "em-skills",
+        "rev": "f59cbfbd82f212611cab0863a91ba91a2a5a1bd4",
         "type": "github"
       },
       "original": {
-        "owner": "garrytan",
-        "repo": "gstack",
+        "owner": "emolinaro",
+        "repo": "em-skills",
         "type": "github"
       }
     },
@@ -164,15 +164,14 @@
     },
     "root": {
       "inputs": {
-        "gstack": "gstack",
+        "em-skills": "em-skills",
         "herdr": "herdr",
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",
         "nixpkgs-agents": "nixpkgs-agents",
-        "nixpkgs-linux": "nixpkgs-linux",
-        "superpowers": "superpowers"
+        "nixpkgs-linux": "nixpkgs-linux"
       }
     },
     "rust-overlay": {
@@ -193,22 +192,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "superpowers": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793744227,
-        "narHash": "sha256-rP5YsyGuPd9YSW/Fj3aukrq1bLuV+nwwQMK4JaZQgkI=",
-        "owner": "obra",
-        "repo": "superpowers",
-        "rev": "22f0b463e7a5e579904dd6211a520321035526f7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "obra",
-        "repo": "superpowers",
         "type": "github"
       }
     }

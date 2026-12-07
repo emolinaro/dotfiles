@@ -118,8 +118,7 @@ let
     fi
     if [[ ! -L "$DOTFILES_AGENT_HOME/.agents" \
       || ! -f "$DOTFILES_AGENT_HOME/.config/git/config" \
-      || -L "$DOTFILES_AGENT_HOME/.config/git/config" \
-      || ! -d "$DOTFILES_AGENT_HOME/.gstack" ]]; then
+      || -L "$DOTFILES_AGENT_HOME/.config/git/config" ]]; then
       echo "shared session state was not staged" >&2
       exit 1
     fi

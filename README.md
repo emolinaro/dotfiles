@@ -235,7 +235,7 @@ cd ~/.dotfiles
 ./disk-usage.sh
 ```
 
-It reports the space used by Nix, Homebrew, gstack, and related caches. When the
+It reports the space used by Nix, Homebrew, and related caches. When the
 Nix store is using too much space, reclaim it from the dotfiles checkout:
 
 ```sh
@@ -269,17 +269,18 @@ where the time goes.
 ## Update packages and agent workflows
 
 Nix records the exact revisions of package collections and external agent
-workflows in `flake.lock`. Update every input from the repository root with:
+workflows in `flake.lock`. Update the package collections and platform modules
+from the repository root with:
 
 ```sh
-nix flake update
+nix flake update nixpkgs nixpkgs-linux nixpkgs-agents herdr home-manager nix-darwin nix-homebrew
 ```
 
 Update one or more named inputs without changing the others by listing them
 in a single command:
 
 ```sh
-nix flake update lavish chromeDevtoolsAxi ghAxi quotaAxi tasksAxi gnhf gstack superpowers
+nix flake update nixpkgs nixpkgs-linux
 ```
 
 Linux agent CLIs use a separately pinned unstable package collection. Update
@@ -301,15 +302,8 @@ Every input updates independently:
 | `nixpkgs` | Package collection for macOS |
 | `nixpkgs-linux` | Package collection for both Linux targets |
 | `nixpkgs-agents` | Unstable package collection for Linux agent CLIs |
-| `gstack`, `superpowers` | Agent workflow skills |
+| `em-skills` | Agent workflow skills from their own published release |
 | `herdr`, `home-manager`, `nix-darwin`, `nix-homebrew` | Platform tooling and Nix modules |
-
-The first rebuild after this layout change moves only the managed gstack
-checkout from `~/.gstack/repos/gstack` to
-`~/.local/share/gstack/repos/gstack`. Other repositories under
-`~/.gstack/repos` remain in place. Home Manager dry runs print the planned
-move, and recovery is a direct move back to the original path before the next
-rebuild.
 
 Most Nix packages come from a shared Nixpkgs input, so an individual package
 such as `kubectl` cannot be updated independently. Precompiled release
@@ -328,6 +322,38 @@ Pass an explicit version to pin something other than the latest release:
 
 The script resolves the release, prefetches every platform tarball, and
 rewrites the pinned version and hashes in `packages/<tool>.nix`.
+
+## Agent skills
+
+Home Manager links two skill sources into `~/.agents/skills`:
+
+- Workflow skills come from the independent [em-skills release](https://github.com/emolinaro/em-skills/releases).
+  The initial pin is v0.1.0. Every directory under its `skills/` tree containing
+  `SKILL.md` gets its own link, and an empty skill tree fails evaluation.
+- The five axi owner skills (`chrome-devtools-axi`, `gh-axi`, `lavish`,
+  `quota-axi`, and `tasks-axi`) come from the same npm artifacts as their CLIs.
+
+The em-skills input is a source-only checkout in the Nix store. Its released
+commit and content hash in `flake.lock` make rebuilds reproducible; activation
+needs no writable checkout or skill setup script. Skill additions and removals
+follow the locked release automatically.
+
+Move only em-skills to the latest published release with:
+
+```sh
+em_skills_tag="$(gh-axi api /repos/emolinaro/em-skills/releases/latest --jq .tag_name)" &&
+  nix flake update em-skills \
+    --override-input em-skills "github:emolinaro/em-skills/$em_skills_tag" \
+    --output-lock-file flake.lock
+```
+
+This selects GitHub's latest non-prerelease release, rather than a moving branch.
+`--output-lock-file` saves the release override while keeping the input declaration
+unchanged. Use this command for em-skills instead of an unqualified
+`nix flake update`, which follows the default branch. The repository is private,
+so both gh-axi and Nix need GitHub credentials with access to it; Nix supports an
+`access-tokens` setting supplied through `NIX_CONFIG` for a single command.
+Review `flake.lock`, validate the build, and activate it when ready.
 
 ## Axi Tools and GNHF come from published npm artifacts
 
