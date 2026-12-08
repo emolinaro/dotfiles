@@ -3,9 +3,8 @@
 let
   targetRoots = [
     ".agents/skills"
+    # Claude Code needs a native root; the other agents discover the shared root.
     ".claude/skills"
-    ".codex/skills"
-    ".config/opencode/skills"
   ];
   skillsRoot = "${emSkills}/skills";
   entries = builtins.readDir skillsRoot;

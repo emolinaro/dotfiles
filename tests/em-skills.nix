@@ -15,8 +15,6 @@ assert
   builtins.attrNames fixtureFiles == [
     ".agents/skills/example"
     ".claude/skills/example"
-    ".codex/skills/example"
-    ".config/opencode/skills/example"
   ];
 assert builtins.all (
   file: file.source == "${toString ./fixtures/em-skills/populated}/skills/example"

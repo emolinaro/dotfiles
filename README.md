@@ -334,17 +334,22 @@ Home Manager installs two skill sources:
   `quota-axi`, and `tasks-axi`) come from the same npm artifacts as their CLIs
   and stay linked in `~/.agents/skills`.
 
-Every em-skills skill is linked directly into each of these roots:
+The shared `~/.agents/skills` root is the authoritative place to inspect the
+installed skills. Claude Code also needs native links to the same source:
 
-| Agent | Skill root |
-| --- | --- |
-| Shared discovery, including Pi | `~/.agents/skills` |
-| Claude Code | `~/.claude/skills` |
-| Codex | `~/.codex/skills` |
-| OpenCode | `~/.config/opencode/skills` |
+| Agent | Root it reads | Installation |
+| --- | --- | --- |
+| Pi | `~/.agents/skills` | Reads the shared root |
+| Codex | `~/.agents/skills` | Reads the shared root |
+| OpenCode | `~/.agents/skills` | Reads the shared root |
+| Claude Code | `~/.claude/skills` | Native link target |
 
-The shared `~/.agents/skills` root remains authoritative for agents that read it.
 Each link points to the skill's own directory in the same locked source tree.
+Shared-root discovery was checked in disposable homes on 2026-12-08 with
+Pi 1.5.2 (`get_commands` over RPC), Codex 0.172.0 (`debug prompt-input`),
+OpenCode 1.18.30 (`--pure debug skill`), and Claude Code 2.1.206
+(streaming initialization and skill-loading logs). Claude found no user skills
+in the shared root and found all 31 through its native root.
 
 The em-skills input is a source-only checkout in the Nix store. Its released
 commit and content hash in `flake.lock` make rebuilds reproducible; activation
