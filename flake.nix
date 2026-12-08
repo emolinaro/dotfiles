@@ -21,7 +21,7 @@
 
     # Lock agent workflows so rebuilds do not silently pull new behavior.
     em-skills = {
-      url = "github:emolinaro/em-skills";
+      url = "github:emolinaro/em-skills/v0.2.0";
       flake = false;
     };
   };
@@ -138,6 +138,15 @@
               ./tests/linux-platform-detection.sh
             ];
           };
+          macosBootstrapSrc = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions [
+              ./scripts/macos/bootstrap.sh
+              ./scripts/lib-nix.sh
+              ./scripts/lib-detect.sh
+              ./tests/macos-bootstrap.sh
+            ];
+          };
         in
         {
           format =
@@ -169,6 +178,18 @@
           axi-tools = pkgs.callPackage ./tests/axi-tools.nix {
             axiToolsPackage = axiToolsPackageFor system;
           };
+          macos-bootstrap =
+            pkgs.runCommand "macos-bootstrap-test"
+              {
+                nativeBuildInputs = [
+                  pkgs.bash
+                  pkgs.perl
+                ];
+              }
+              ''
+                bash ${macosBootstrapSrc}/tests/macos-bootstrap.sh
+                touch "$out"
+              '';
           gnhf-package = pkgs.callPackage ./tests/gnhf-package.nix {
             gnhfPackage = gnhfPackageFor system;
           };

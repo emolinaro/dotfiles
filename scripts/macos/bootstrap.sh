@@ -4,6 +4,8 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+# shellcheck source=scripts/lib-nix.sh
+. "$DIR/scripts/lib-nix.sh"
 
 echo "==> Step 1: Determinate Nix"
 if command -v nix >/dev/null 2>&1; then
@@ -20,7 +22,12 @@ echo "==> Step 2: symlink this repo to ~/.dotfiles"
 # has to exist before the first switch or the build will fail to find them.
 ln -sfn "$DIR" ~/.dotfiles
 
-echo "==> Step 3: first darwin-rebuild switch (pinned to flake.lock)"
+echo "==> Step 3: prime the store as the invoking user"
+# Private inputs need the caller's NIX_CONFIG credentials, which sudo drops.
+# As with rebuild.sh, finish fetching and building before the privileged switch.
+nix_prime_store "$DIR"
+
+echo "==> Step 4: first darwin-rebuild switch (pinned to flake.lock)"
 # darwin-rebuild doesn't exist yet on a fresh machine, so run it straight
 # from the flake this once. After this, rebuild.sh works normally.
 # Fetch the darwin-rebuild tool at the exact revision this repo's flake.lock
