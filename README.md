@@ -70,31 +70,23 @@ cd dotfiles
 Before you run it: open the config files and change the values listed in "Make it yours" below (git identity and host label), and read the Homebrew cleanup warning.
 `bootstrap.sh` applies the config to your machine, so do this first.
 
-The `em-skills` input is private. Before bootstrap, set `GITHUB_TOKEN` in your
-shell to a GitHub token with read access to `emolinaro/em-skills` (for a
-fine-grained token, grant repository Contents read access). Nix does not read
-`GITHUB_TOKEN` automatically; supply it through `NIX_CONFIG` for the command:
+Every flake input, `em-skills` included, is fetched from a public repository
+over anonymous HTTPS, so bootstrap needs no GitHub credentials:
 
 ```sh
-NIX_CONFIG="access-tokens = github.com=$GITHUB_TOKEN" ./bootstrap.sh
+./bootstrap.sh
 ```
-
-Use the same authenticated environment for later fetches of uncached private
-releases. If you already set `NIX_CONFIG`, add the `access-tokens` setting to
-it instead of replacing your other settings. Signing in to an agent or to
-GitHub's CLI alone does not configure Nix authentication.
 
 `bootstrap.sh` does four things, in order:
 
 1. Installs Determinate Nix, if it isn't already installed.
 2. Symlinks this repo to `~/.dotfiles`.
    This has to happen before the first build, because `home.nix` points at config files through `~/.dotfiles`.
-3. Primes the locked inputs and build outputs as the invoking user, while the
-   caller's Nix credentials are available. A failed fetch stops bootstrap.
+3. Primes the locked inputs and build outputs as the invoking user, so the
+   privileged switch never imports a cold source tree. A failed fetch stops
+   bootstrap.
 4. Runs the first `darwin-rebuild switch`.
    It fetches the `darwin-rebuild` tool at the exact nix-darwin revision pinned in `flake.lock`, then applies this repo's locked flake config.
-   The private input is already in the store; credentials do not need to pass
-   through `sudo`.
 
 After that, `darwin-rebuild` exists and you're on the normal workflow below.
 
@@ -129,17 +121,12 @@ git clone https://github.com/emolinaro/dotfiles.git
 cd dotfiles
 ```
 
-The private `em-skills` input needs authenticated fetching on Linux too. Set
-`GITHUB_TOKEN` to a token with read access to that repository, then pass it to
-Nix explicitly (preserve any other `NIX_CONFIG` settings you already use):
+The `em-skills` input is public, like every other flake input, so bootstrap
+needs no GitHub credentials:
 
 ```sh
-NIX_CONFIG="access-tokens = github.com=$GITHUB_TOKEN" ./bootstrap.sh
+./bootstrap.sh
 ```
-
-Home Manager runs as this user, so its input fetch receives these credentials.
-Use the same authenticated environment when fetching an uncached release
-during later rebuilds. GitHub CLI authentication alone is not Nix authentication.
 
 The Linux setup runs headless or on a desktop. The distro package manager
 installs only system-level prerequisites; Home Manager installs the shared
@@ -402,16 +389,16 @@ Change the em-skills URL in `flake.nix` from
 lock entry and rebuild:
 
 ```sh
-NIX_CONFIG="access-tokens = github.com=$GITHUB_TOKEN" nix flake update em-skills
+nix flake update em-skills
 git diff -- flake.nix flake.lock
 nix flake check --all-systems --impure --no-build
-NIX_CONFIG="access-tokens = github.com=$GITHUB_TOKEN" ./rebuild.sh
+./rebuild.sh
 ```
 
-Both gh-axi and Nix need access to the private repository. Review the tag and
-locked revision before rebuilding, which activates the change. An unqualified
-`nix flake update` now retains the declared release tag instead of selecting a
-default-branch commit.
+Both gh-axi and Nix fetch the public repository anonymously. Review the tag
+and locked revision before rebuilding, which activates the change. An
+unqualified `nix flake update` now retains the declared release tag instead
+of selecting a default-branch commit.
 
 ## Axi Tools and GNHF come from published npm artifacts
 
