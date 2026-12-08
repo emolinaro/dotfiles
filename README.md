@@ -325,13 +325,26 @@ rewrites the pinned version and hashes in `packages/<tool>.nix`.
 
 ## Agent skills
 
-Home Manager links two skill sources into `~/.agents/skills`:
+Home Manager installs two skill sources:
 
 - Workflow skills come from the independent [em-skills release](https://github.com/emolinaro/em-skills/releases).
   The initial pin is v0.1.0. Every directory under its `skills/` tree containing
   `SKILL.md` gets its own link, and an empty skill tree fails evaluation.
 - The five axi owner skills (`chrome-devtools-axi`, `gh-axi`, `lavish`,
-  `quota-axi`, and `tasks-axi`) come from the same npm artifacts as their CLIs.
+  `quota-axi`, and `tasks-axi`) come from the same npm artifacts as their CLIs
+  and stay linked in `~/.agents/skills`.
+
+Every em-skills skill is linked directly into each of these roots:
+
+| Agent | Skill root |
+| --- | --- |
+| Shared discovery, including Pi | `~/.agents/skills` |
+| Claude Code | `~/.claude/skills` |
+| Codex | `~/.codex/skills` |
+| OpenCode | `~/.config/opencode/skills` |
+
+The shared `~/.agents/skills` root remains authoritative for agents that read it.
+Each link points to the skill's own directory in the same locked source tree.
 
 The em-skills input is a source-only checkout in the Nix store. Its released
 commit and content hash in `flake.lock` make rebuilds reproducible; activation

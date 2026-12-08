@@ -1,6 +1,12 @@
 { emSkills, lib, ... }:
 
 let
+  targetRoots = [
+    ".agents/skills"
+    ".claude/skills"
+    ".codex/skills"
+    ".config/opencode/skills"
+  ];
   skillsRoot = "${emSkills}/skills";
   entries = builtins.readDir skillsRoot;
   skillNames = builtins.filter (
@@ -13,9 +19,12 @@ in
       throw "em-skills: no skill directories containing SKILL.md found in ${skillsRoot}"
     else
       lib.listToAttrs (
-        map (name: {
-          name = ".agents/skills/${name}";
-          value.source = "${skillsRoot}/${name}";
-        }) skillNames
+        lib.concatMap (
+          root:
+          map (name: {
+            name = "${root}/${name}";
+            value.source = "${skillsRoot}/${name}";
+          }) skillNames
+        ) targetRoots
       );
 }
