@@ -2,6 +2,61 @@
 
 All notable changes to these dotfiles are documented in this file.
 
+## [0.2.0] - 2026-12-08
+
+Second release. Agent workflow skills now come from the published
+em-skills releases instead of the pinned superpowers and gstack
+checkouts, one shared skill root serves every agent with a native
+mirror for Claude Code, and a cold macOS bootstrap fetches the private
+input as the invoking user before the privileged first switch.
+
+### Changed
+
+- Replaced the `gstack` and `superpowers` workflow inputs with a single
+  `em-skills` input pinned to the published `v0.2.0` tag. The input is
+  a source-only checkout in the Nix store: Home Manager discovers every
+  `skills/` directory carrying a `SKILL.md` and links it directly, and
+  an empty skill tree fails evaluation. The writable gstack checkout, its
+  migration and setup steps, and the OpenCode superpowers plugin are
+  gone; activation is plain Home Manager links into the locked source
+  tree.
+- Skills are served from one shared root, `~/.agents/skills`, which Pi,
+  Codex, and OpenCode discover. Claude Code is the exception: it finds
+  skills only in its own native root, so `runtime/em-skills.nix` links
+  the same release tree again under `~/.claude/skills`.
+- The five packaged Axi skills - `chrome-devtools-axi`, `gh-axi`,
+  `lavish`, `quota-axi`, and `tasks-axi` - continue to ship inside
+  their npm artifacts and stay linked from that install in
+  `~/.agents/skills`, unchanged by this release.
+- Updating em-skills means selecting a published release, not
+  following a branch: change the tag in the input URL in `flake.nix`
+  (currently `github:emolinaro/em-skills/v0.2.0`), run
+  `nix flake update em-skills` with Nix credentials for the private
+  repository in scope, and rebuild. An unqualified `nix flake update`
+  retains the declared release tag instead of selecting a default-branch
+  commit.
+- The legacy scratch ignores survive the workflow removal:
+  `.superpowers/` in `home/.config/git/ignore` and `docs/superpowers/`
+  in `.gitignore` were dropped in an interim revision of this change
+  and restored exactly as they were, so retired plan directories stay
+  unstaged.
+- OpenCode scans both the shared and the Claude root and logs
+  duplicate skill-name warnings, although its catalog still contains
+  one entry per skill. That noise is the accepted cost of keeping one
+  shared catalog for Pi and Codex plus the native root Claude Code
+  requires, rather than two copies of every skill.
+
+### Fixed
+
+- A cold macOS bootstrap no longer fails on the private input. The first
+  `darwin-rebuild switch` runs under `sudo`, which drops the caller's
+  `NIX_CONFIG`, so fetching `em-skills` there had no credentials.
+  `bootstrap.sh` now primes the locked inputs and build outputs as
+  the invoking user first - the same `nix_prime_store` step
+  `rebuild.sh` uses, with no relaxation of sudo's environment
+  filtering - and a failed fetch stops bootstrap before the privileged
+  switch runs.
+
 ## [0.1.0] - 2026-12-08
 
 First release. The repository configures macOS through nix-darwin and Home
