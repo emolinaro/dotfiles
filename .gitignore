@@ -6,6 +6,9 @@ home/.config/herdr/release-notes.json
 home/.config/herdr/*.sock
 home/.config/herdr/.plugins.lock
 
+# Superpowers docs scratch 
+docs/superpowers/
+
 # macOS + nix build noise
 .DS_Store
 result
