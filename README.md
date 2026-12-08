@@ -70,17 +70,31 @@ cd dotfiles
 Before you run it: open the config files and change the values listed in "Make it yours" below (git identity and host label), and read the Homebrew cleanup warning.
 `bootstrap.sh` applies the config to your machine, so do this first.
 
+The `em-skills` input is private. Before bootstrap, set `GITHUB_TOKEN` in your
+shell to a GitHub token with read access to `emolinaro/em-skills` (for a
+fine-grained token, grant repository Contents read access). Nix does not read
+`GITHUB_TOKEN` automatically; supply it through `NIX_CONFIG` for the command:
+
 ```sh
-./bootstrap.sh
+NIX_CONFIG="access-tokens = github.com=$GITHUB_TOKEN" ./bootstrap.sh
 ```
 
-`bootstrap.sh` does three things, in order:
+Use the same authenticated environment for later fetches of uncached private
+releases. If you already set `NIX_CONFIG`, add the `access-tokens` setting to
+it instead of replacing your other settings. Signing in to an agent or to
+GitHub's CLI alone does not configure Nix authentication.
+
+`bootstrap.sh` does four things, in order:
 
 1. Installs Determinate Nix, if it isn't already installed.
 2. Symlinks this repo to `~/.dotfiles`.
    This has to happen before the first build, because `home.nix` points at config files through `~/.dotfiles`.
-3. Runs the first `darwin-rebuild switch`.
+3. Primes the locked inputs and build outputs as the invoking user, while the
+   caller's Nix credentials are available. A failed fetch stops bootstrap.
+4. Runs the first `darwin-rebuild switch`.
    It fetches the `darwin-rebuild` tool at the exact nix-darwin revision pinned in `flake.lock`, then applies this repo's locked flake config.
+   The private input is already in the store; credentials do not need to pass
+   through `sudo`.
 
 After that, `darwin-rebuild` exists and you're on the normal workflow below.
 
@@ -108,13 +122,24 @@ No separate build-and-copy step.
 
 ## Fresh Ubuntu or Arch setup
 
-Clone the repo as the user who will own the configuration, then run:
+Clone the repo as the user who will own the configuration:
 
 ```sh
 git clone https://github.com/emolinaro/dotfiles.git
 cd dotfiles
-./bootstrap.sh
 ```
+
+The private `em-skills` input needs authenticated fetching on Linux too. Set
+`GITHUB_TOKEN` to a token with read access to that repository, then pass it to
+Nix explicitly (preserve any other `NIX_CONFIG` settings you already use):
+
+```sh
+NIX_CONFIG="access-tokens = github.com=$GITHUB_TOKEN" ./bootstrap.sh
+```
+
+Home Manager runs as this user, so its input fetch receives these credentials.
+Use the same authenticated environment when fetching an uncached release
+during later rebuilds. GitHub CLI authentication alone is not Nix authentication.
 
 The Linux setup runs headless or on a desktop. The distro package manager
 installs only system-level prerequisites; Home Manager installs the shared
@@ -235,7 +260,7 @@ cd ~/.dotfiles
 ./disk-usage.sh
 ```
 
-It reports the space used by Nix, Homebrew, gstack, and related caches. When the
+It reports the space used by Nix, Homebrew, and related caches. When the
 Nix store is using too much space, reclaim it from the dotfiles checkout:
 
 ```sh
@@ -269,17 +294,18 @@ where the time goes.
 ## Update packages and agent workflows
 
 Nix records the exact revisions of package collections and external agent
-workflows in `flake.lock`. Update every input from the repository root with:
+workflows in `flake.lock`. Update the package collections and platform modules
+from the repository root with:
 
 ```sh
-nix flake update
+nix flake update nixpkgs nixpkgs-linux nixpkgs-agents herdr home-manager nix-darwin nix-homebrew
 ```
 
 Update one or more named inputs without changing the others by listing them
 in a single command:
 
 ```sh
-nix flake update lavish chromeDevtoolsAxi ghAxi quotaAxi tasksAxi gnhf gstack superpowers
+nix flake update nixpkgs nixpkgs-linux
 ```
 
 Linux agent CLIs use a separately pinned unstable package collection. Update
@@ -301,15 +327,8 @@ Every input updates independently:
 | `nixpkgs` | Package collection for macOS |
 | `nixpkgs-linux` | Package collection for both Linux targets |
 | `nixpkgs-agents` | Unstable package collection for Linux agent CLIs |
-| `gstack`, `superpowers` | Agent workflow skills |
+| `em-skills` | Agent workflow skills from their own published release |
 | `herdr`, `home-manager`, `nix-darwin`, `nix-homebrew` | Platform tooling and Nix modules |
-
-The first rebuild after this layout change moves only the managed gstack
-checkout from `~/.gstack/repos/gstack` to
-`~/.local/share/gstack/repos/gstack`. Other repositories under
-`~/.gstack/repos` remain in place. Home Manager dry runs print the planned
-move, and recovery is a direct move back to the original path before the next
-rebuild.
 
 Most Nix packages come from a shared Nixpkgs input, so an individual package
 such as `kubectl` cannot be updated independently. Precompiled release
@@ -328,6 +347,71 @@ Pass an explicit version to pin something other than the latest release:
 
 The script resolves the release, prefetches every platform tarball, and
 rewrites the pinned version and hashes in `packages/<tool>.nix`.
+
+## Agent skills
+
+Home Manager installs two skill sources:
+
+- Workflow skills come from the independent [em-skills release](https://github.com/emolinaro/em-skills/releases).
+  The input pins the published v0.2.0 tag. Every directory under its `skills/` tree containing
+  `SKILL.md` gets its own link, and an empty skill tree fails evaluation.
+- The five axi owner skills (`chrome-devtools-axi`, `gh-axi`, `lavish`,
+  `quota-axi`, and `tasks-axi`) come from the same npm artifacts as their CLIs
+  and stay linked in `~/.agents/skills`.
+
+The shared `~/.agents/skills` root is the authoritative place to inspect the
+installed skills. Claude Code also needs native links to the same source:
+
+| Agent | Root it reads | Installation |
+| --- | --- | --- |
+| Pi | `~/.agents/skills` | Reads the shared root |
+| Codex | `~/.agents/skills` | Reads the shared root |
+| OpenCode | `~/.agents/skills` and `~/.claude/skills` | Scans both installed roots |
+| Claude Code | `~/.claude/skills` | Native link target |
+
+Each link points to the skill's own directory in the same locked source tree.
+Shared-root discovery was checked in disposable homes on 2026-12-08 with
+Pi 1.5.2 (`get_commands` over RPC), Codex 0.172.0 (`debug prompt-input`),
+OpenCode 1.18.30 (`--pure debug skill`), and Claude Code 2.1.206
+(streaming initialization and skill-loading logs). Claude found no user skills
+in the shared root and found all 31 through its native root.
+
+OpenCode 1.18.30 scans both the shared and Claude roots and logs duplicate
+skill-name warnings. Its resulting catalog contains one entry per skill, but
+the discovery warnings are an expected consequence of keeping the shared root
+for Pi/Codex and the native root required by Claude. There are no additional
+managed links under OpenCode's own skill directory. Claude also has a bundled
+`code-review` skill with the same name as an em-skills skill; its installed
+slash commands still list each em-skills name once.
+
+The em-skills input is a source-only checkout in the Nix store. Its released
+commit and content hash in `flake.lock` make rebuilds reproducible; activation
+needs no writable checkout or skill setup script. Skill additions and removals
+follow the locked release automatically.
+
+Here, "latest" means the latest published release explicitly selected in
+`flake.nix`, then locked and rebuilt. It does not mean following the default
+branch. To update, look up the latest non-prerelease release:
+
+```sh
+gh-axi api /repos/emolinaro/em-skills/releases/latest --jq .tag_name
+```
+
+Change the em-skills URL in `flake.nix` from
+`github:emolinaro/em-skills/v0.2.0` to that release's tag, then refresh only its
+lock entry and rebuild:
+
+```sh
+NIX_CONFIG="access-tokens = github.com=$GITHUB_TOKEN" nix flake update em-skills
+git diff -- flake.nix flake.lock
+nix flake check --all-systems --impure --no-build
+NIX_CONFIG="access-tokens = github.com=$GITHUB_TOKEN" ./rebuild.sh
+```
+
+Both gh-axi and Nix need access to the private repository. Review the tag and
+locked revision before rebuilding, which activates the change. An unqualified
+`nix flake update` now retains the declared release tag instead of selecting a
+default-branch commit.
 
 ## Axi Tools and GNHF come from published npm artifacts
 

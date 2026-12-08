@@ -35,14 +35,12 @@
   "allow_parent_of_protected": true,
   "filesystem": {
     "allow": [
-      "$DOTFILES_AGENT_HOME/.gstack",
       "$TMPDIR"
     ],
     "read": [
       "@git:config-files",
       "@git:hooks-path",
       "$DOTFILES_HOST_HOME/.agents",
-      "$DOTFILES_HOST_HOME/.local/share/gstack/repos/gstack",
       {
         "path": "/bin",
         "when": "linux"

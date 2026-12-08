@@ -184,12 +184,8 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   fi
 fi
 
-section "gstack"
-measure "checkout" "$HOME/.local/share/gstack"
-measure "state" "$HOME/.gstack"
-
 section "Total (non-overlapping measured paths)"
-row "total" "$(human_kb "$TOTAL_KB")" "nix + homebrew + gstack + caches"
+row "total" "$(human_kb "$TOTAL_KB")" "nix + homebrew + caches"
 
 printf '\nNotes:\n'
 printf '  - /nix/store uses %s when available (much faster than walking the store).\n' \

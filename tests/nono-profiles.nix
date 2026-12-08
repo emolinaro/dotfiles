@@ -51,15 +51,11 @@ pkgs.runCommand "nono-profiles-test"
         "system_write_macos"
       ]))
       and (.filesystem.allow | contains([
-        "$DOTFILES_AGENT_HOME/.gstack",
         "$TMPDIR"
       ]))
-      and (.filesystem.allow | index("$HOME/.gstack") == null)
       and (.filesystem.read | contains([
-        "$DOTFILES_HOST_HOME/.agents",
-        "$DOTFILES_HOST_HOME/.local/share/gstack/repos/gstack"
+        "$DOTFILES_HOST_HOME/.agents"
       ]))
-      and (.filesystem.read | index("$DOTFILES_HOST_HOME/.gstack") == null)
       and (.filesystem.read_file | contains([
         "$DOTFILES_AGENT_HOME/.config/git/config"
       ]))
@@ -168,7 +164,7 @@ pkgs.runCommand "nono-profiles-test"
         def forbidden_path:
           if type == "string" then
             test(
-              "\\$DOTFILES_HOST_HOME/(\\.claude($|/)|\\.codex($|/)|\\.config/opencode($|/)|\\.local/share/opencode($|/)|\\.pi($|/)|\\.gstack($|/)|Library/Keychains)|(^|/)\\.ssh($|/)|(^|/)\\.aws($|/)|(^|/)\\.kube($|/)|(^|/)\\.docker($|/)|Documents/GITHUB|Application Support/(Google/Chrome|Chromium|Firefox|Microsoft Edge|Arc|BraveSoftware|Vivaldi)|Library/Safari";
+              "\\$DOTFILES_HOST_HOME/(\\.claude($|/)|\\.codex($|/)|\\.config/opencode($|/)|\\.local/share/opencode($|/)|\\.pi($|/)|Library/Keychains)|(^|/)\\.ssh($|/)|(^|/)\\.aws($|/)|(^|/)\\.kube($|/)|(^|/)\\.docker($|/)|Documents/GITHUB|Application Support/(Google/Chrome|Chromium|Firefox|Microsoft Edge|Arc|BraveSoftware|Vivaldi)|Library/Safari";
               "i"
             )
             and (allowlisted_host_writable | not)
