@@ -20,11 +20,11 @@
     "em-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796847943,
-        "narHash": "sha256-WYx9um52TGHFIeh2Y4SllzKt7wS91zAyV5gTp+k9IBk=",
+        "lastModified": 1796852795,
+        "narHash": "sha256-YDH9/qhjb5PZ3SRIBaps82Ga6XxEdemV+sAYFotxpC8=",
         "owner": "emolinaro",
         "repo": "em-skills",
-        "rev": "23febbff93313475c523bc5e6bfc1477e5ed8a05",
+        "rev": "7d0ac5bd710debf43f74d0a463b1184cb7cf5ac3",
         "type": "github"
       },
       "original": {
