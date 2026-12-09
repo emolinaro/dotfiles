@@ -147,6 +147,14 @@
               ./tests/macos-bootstrap.sh
             ];
           };
+          updateReleaseSrc = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions [
+              ./scripts/update-release.sh
+              ./tests/update-release.sh
+              ./tests/fixtures/update-release
+            ];
+          };
         in
         {
           format =
@@ -188,6 +196,20 @@
               }
               ''
                 bash ${macosBootstrapSrc}/tests/macos-bootstrap.sh
+                touch "$out"
+              '';
+          update-release =
+            pkgs.runCommand "update-release-test"
+              {
+                nativeBuildInputs = [
+                  pkgs.bash
+                  pkgs.git
+                  pkgs.jq
+                ];
+              }
+              ''
+                cd ${updateReleaseSrc}
+                bash tests/update-release.sh
                 touch "$out"
               '';
           gnhf-package = pkgs.callPackage ./tests/gnhf-package.nix {

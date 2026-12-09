@@ -335,6 +335,19 @@ Pass an explicit version to pin something other than the latest release:
 The script resolves the release, prefetches every platform tarball, and
 rewrites the pinned version and hashes in `packages/<tool>.nix`.
 
+Flake inputs pinned to their own published release tag use the same command.
+`em-skills` is declared in `flake.nix` as a github url pinned to a tag; move it
+to a newer release with:
+
+```sh
+./update-release.sh em-skills v0.3.0
+./rebuild.sh
+```
+
+The script verifies the tag exists and that its commit is an ancestor of the
+repository's default branch, rewrites the one pinned url line in `flake.nix`,
+and runs `nix flake update em-skills` to move `flake.lock`.
+
 ## Agent skills
 
 Home Manager installs two skill sources:
@@ -428,12 +441,13 @@ Home Manager installs `chrome-devtools-axi`, `gh-axi`, `lavish-axi`,
 `quota-axi`, and `tasks-axi` on `PATH` after a rebuild, and links the skills
 from the same artifacts so the shipped skill cannot drift from the CLI.
 
-Which updater applies to which package:
+Which updater applies to which pin:
 
-| Package | Updater |
+| Pin | Updater |
 | --- | --- |
 | `chrome-devtools-axi`, `gh-axi`, `gnhf`, `lavish-axi`, `quota-axi`, `tasks-axi` | `./update-npm-tool.sh <package>` |
 | `no-mistakes`, `nono`, `treehouse` | `./update-release.sh <package>` |
+| `em-skills` | `./update-release.sh em-skills [<version>]` |
 | `aic`, `wezterm` | Nothing to bump: `aic` is local shell code, `wezterm` wraps the Nixpkgs package |
 
 Review and validate every lock update before applying it:

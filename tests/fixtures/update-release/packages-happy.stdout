@@ -1,0 +1,46 @@
+==> Resolving the latest release of fixture-owner/fixture-repo
+==> Updating dummyrel from 1.0.0 to 2.0.0
+==> aarch64-darwin: prefetching dummyrel-v2.0.0-darwin-arm64.tar.gz
+==> x86_64-darwin: prefetching dummyrel-v2.0.0-darwin-amd64.tar.gz
+==> aarch64-linux: prefetching dummyrel-v2.0.0-linux-arm64.tar.gz
+==> x86_64-linux: prefetching dummyrel-v2.0.0-linux-amd64.tar.gz
+==> dummyrel updated to 2.0.0
+
+diff --git a/packages/dummyrel.nix b/packages/dummyrel.nix
+index 1f2e90e..0125da0 100644
+--- a/packages/dummyrel.nix
++++ b/packages/dummyrel.nix
+@@ -5,27 +5,27 @@
+ }:
+ 
+ let
+-  version = "1.0.0";
++  version = "2.0.0";
+   releases = {
+     aarch64-darwin = {
+       os = "darwin";
+       arch = "arm64";
+-      hash = "sha256-OLDHASH-DARWIN-ARM64";
++      hash = "sha256-fake-dummyrel-v2.0.0-darwin-arm64.tar.gz";
+     };
+     x86_64-darwin = {
+       os = "darwin";
+       arch = "amd64";
+-      hash = "sha256-OLDHASH-DARWIN-AMD64";
++      hash = "sha256-fake-dummyrel-v2.0.0-darwin-amd64.tar.gz";
+     };
+     aarch64-linux = {
+       os = "linux";
+       arch = "arm64";
+-      hash = "sha256-OLDHASH-LINUX-ARM64";
++      hash = "sha256-fake-dummyrel-v2.0.0-linux-arm64.tar.gz";
+     };
+     x86_64-linux = {
+       os = "linux";
+       arch = "amd64";
+-      hash = "sha256-OLDHASH-LINUX-AMD64";
++      hash = "sha256-fake-dummyrel-v2.0.0-linux-amd64.tar.gz";
+     };
+   };
+   release =
+Next: review the diff above, then run ./rebuild.sh to apply.

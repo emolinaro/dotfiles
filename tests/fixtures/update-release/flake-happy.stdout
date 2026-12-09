@@ -1,0 +1,39 @@
+==> Resolving the latest release of fixture-owner/happy-repo
+==> Updating skills-input from v2.0.0 to v3.0.0
+==> Refreshing flake.lock
+==> skills-input updated to v3.0.0
+
+diff --git a/flake.lock b/flake.lock
+index 81342d4..bbd8efa 100644
+--- a/flake.lock
++++ b/flake.lock
+@@ -131,12 +131,12 @@
+         "narHash": "sha256-fake",
+         "owner": "fixture-owner",
+         "repo": "happy-repo",
+-        "rev": "2222222222222222222222222222222222222222",
++        "rev": "3333333333333333333333333333333333333333",
+         "type": "github"
+       },
+       "original": {
+         "owner": "fixture-owner",
+-        "ref": "v2.0.0",
++        "ref": "v3.0.0",
+         "repo": "happy-repo",
+         "type": "github"
+       }
+diff --git a/flake.nix b/flake.nix
+index 983c579..08f71ef 100644
+--- a/flake.nix
++++ b/flake.nix
+@@ -14,7 +14,7 @@
+     gone-input.url = "github:fixture-owner/gone-repo/v1.0.0";
+     skills-input = {
+       # Block form, like the real em-skills input.
+-      url = "github:fixture-owner/happy-repo/v2.0.0";
++      url = "github:fixture-owner/happy-repo/v3.0.0";
+       flake = false;
+     };
+     shorthand-input.url = "github:fixture-owner/happy-repo/v2.0.0";
+Resolved commit for v3.0.0: 3333333333333333333333333333333333333333
+Next: review the diff above, then run ./rebuild.sh to apply.
