@@ -2,6 +2,34 @@
 
 All notable changes to these dotfiles are documented in this file.
 
+## [0.3.0] - 2026-12-09
+
+Third release. The `em-skills` input follows the repository's default
+branch like every other flake input, so an ordinary `nix flake update`
+moves it; the release-tag pin and the update ritual that came with it
+are gone.
+
+### Changed
+
+- The `em-skills` input is a plain `github:emolinaro/em-skills` input
+  with no ref, the same shape the `superpowers` and `gstack` inputs used
+  before this repository switched to em-skills, and still `flake = false`.
+  `nix flake update` moves it to the current default-branch commit
+  exactly like the other inputs, and `flake.lock` still records the exact
+  revision each rebuild uses.
+- README.md documents the input like any other: the tag-pin paragraph,
+  the latest-release lookup, and the instructions to change the URL in
+  `flake.nix` and run `nix flake update em-skills` against a tag are
+  gone. A reader now sees that `nix flake update` moves this input
+  like every other, and nothing else.
+
+### Removed
+
+- The `v0.2.0` tag pin on the `em-skills` input. The consequence is
+  plain: a rebuild after `nix flake update` can pick up work from the
+  em-skills default branch that is newer than the last published
+  release.
+
 ## [0.2.0] - 2026-12-08
 
 Second release. Agent workflow skills now come from the published

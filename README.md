@@ -314,7 +314,7 @@ Every input updates independently:
 | `nixpkgs` | Package collection for macOS |
 | `nixpkgs-linux` | Package collection for both Linux targets |
 | `nixpkgs-agents` | Unstable package collection for Linux agent CLIs |
-| `em-skills` | Agent workflow skills from their own published release |
+| `em-skills` | Agent workflow skills from the em-skills default branch |
 | `herdr`, `home-manager`, `nix-darwin`, `nix-homebrew` | Platform tooling and Nix modules |
 
 Most Nix packages come from a shared Nixpkgs input, so an individual package
@@ -339,9 +339,9 @@ rewrites the pinned version and hashes in `packages/<tool>.nix`.
 
 Home Manager installs two skill sources:
 
-- Workflow skills come from the independent [em-skills release](https://github.com/emolinaro/em-skills/releases).
-  The input pins the published v0.2.0 tag. Every directory under its `skills/` tree containing
-  `SKILL.md` gets its own link, and an empty skill tree fails evaluation.
+- Workflow skills come from the independent [em-skills repository](https://github.com/emolinaro/em-skills).
+  The input follows its default branch like every other flake input. Every directory under its `skills/`
+  tree containing `SKILL.md` gets its own link, and an empty skill tree fails evaluation.
 - The five axi owner skills (`chrome-devtools-axi`, `gh-axi`, `lavish`,
   `quota-axi`, and `tasks-axi`) come from the same npm artifacts as their CLIs
   and stay linked in `~/.agents/skills`.
@@ -371,34 +371,14 @@ managed links under OpenCode's own skill directory. Claude also has a bundled
 `code-review` skill with the same name as an em-skills skill; its installed
 slash commands still list each em-skills name once.
 
-The em-skills input is a source-only checkout in the Nix store. Its released
+The em-skills input is a source-only checkout in the Nix store. Its locked
 commit and content hash in `flake.lock` make rebuilds reproducible; activation
 needs no writable checkout or skill setup script. Skill additions and removals
-follow the locked release automatically.
+follow the locked revision automatically.
 
-Here, "latest" means the latest published release explicitly selected in
-`flake.nix`, then locked and rebuilt. It does not mean following the default
-branch. To update, look up the latest non-prerelease release:
-
-```sh
-gh-axi api /repos/emolinaro/em-skills/releases/latest --jq .tag_name
-```
-
-Change the em-skills URL in `flake.nix` from
-`github:emolinaro/em-skills/v0.2.0` to that release's tag, then refresh only its
-lock entry and rebuild:
-
-```sh
-nix flake update em-skills
-git diff -- flake.nix flake.lock
-nix flake check --all-systems --impure --no-build
-./rebuild.sh
-```
-
-Both gh-axi and Nix fetch the public repository anonymously. Review the tag
-and locked revision before rebuilding, which activates the change. An
-unqualified `nix flake update` now retains the declared release tag instead
-of selecting a default-branch commit.
+The input follows the em-skills default branch, so updates work like every
+other input: `nix flake update` moves it to the current branch commit
+and the next rebuild activates it.
 
 ## Axi Tools and GNHF come from published npm artifacts
 
