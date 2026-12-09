@@ -21,7 +21,7 @@
 
     # Lock agent workflows so rebuilds do not silently pull new behavior.
     em-skills = {
-      url = "github:emolinaro/em-skills/v0.2.0";
+      url = "github:emolinaro/em-skills";
       flake = false;
     };
   };
