@@ -112,22 +112,6 @@ Edit the config files in place, then apply:
 That's it.
 No separate build-and-copy step.
 
-## Native Omarchy setup (without Nix)
-
-On an existing Omarchy desktop, use the standalone setup instead of
-`bootstrap.sh` if you want to keep Omarchy's native package management and
-login shell. From the checkout, as your desktop user:
-
-```sh
-./scripts/omarchy/setup.py          # Preview packages and config changes
-./scripts/omarchy/setup.py --apply  # Install and back up replaced configs
-```
-
-This setup brings over selected dotfiles, the pinned agent skills and tools,
-and WezTerm with Zsh on Super+Return. It does not install Nix, Home Manager,
-or `nono` or change Docker. See the [Omarchy setup guide](scripts/omarchy/README.md)
-for requirements, Git identity, and update instructions.
-
 ## Fresh Ubuntu or Arch setup with Nix
 
 Clone the repo as the user who will own the configuration:
@@ -181,6 +165,22 @@ directly when needed:
 ./scripts/macos/rebuild.sh
 ./scripts/linux/rebuild.sh
 ```
+
+## Native Omarchy setup (without Nix)
+
+On an existing Omarchy desktop, use the standalone setup instead of
+`bootstrap.sh` if you want to keep Omarchy's native package management and
+login shell. From the checkout, as your desktop user:
+
+```sh
+./scripts/omarchy/setup.py          # Preview packages and config changes
+./scripts/omarchy/setup.py --apply  # Install and back up replaced configs
+```
+
+This setup brings over selected dotfiles, the pinned agent skills and tools,
+and WezTerm with Zsh on Super+Return. It does not install Nix, Home Manager,
+or `nono` or change Docker. See the [Omarchy setup guide](scripts/omarchy/README.md)
+for requirements, Git identity, and update instructions.
 
 ## Upgrading Nix itself
 
