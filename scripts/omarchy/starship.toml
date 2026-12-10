@@ -1,0 +1,162 @@
+# Snapshot of programs.starship.settings in home.nix for native Omarchy.
+add_newline = false
+scan_timeout = 20
+command_timeout = 300
+
+format = '$username$hostname$directory$custom$git_branch$git_status$git_metrics$package$nix_shell$direnv$kubernetes$docker_context$python$nodejs$golang$cmd_duration$fill$time$line_break$jobs$status$character'
+
+[fill]
+symbol = ' '
+
+[character]
+success_symbol = '[❯](purple)'
+error_symbol = '[❯](red)'
+vimcmd_symbol = '[❮](green)'
+
+[username]
+show_always = false
+style_user = 'bold purple'
+format = '[$user]($style) '
+
+[hostname]
+ssh_only = true
+style = 'bold dimmed green'
+format = '[@$hostname]($style) '
+
+[directory]
+style = 'bold cyan'
+truncation_length = 4
+truncation_symbol = '⋯/'
+truncate_to_repo = true
+read_only = ' 󰌾'
+
+[custom.treehouse]
+when = '''
+repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 1
+case "$repo_root" in
+  "$HOME/.treehouse/"*) exit 0 ;;
+  *) exit 1 ;;
+esac
+'''
+shell = ['/bin/bash', '--noprofile', '--norc']
+command = '''
+printf ""
+'''
+style = 'bold green'
+format = '[$output]($style) '
+
+[git_branch]
+symbol = ' '
+style = 'bold purple'
+format = '[$symbol$branch]($style) '
+
+[git_status]
+style = 'bold red'
+format = '([$all_status$ahead_behind]($style) )'
+conflicted = '='
+ahead = '⇡'
+behind = '⇣'
+diverged = '⇕'
+untracked = '?'
+stashed = '≡'
+modified = '!'
+staged = '+'
+renamed = '»'
+deleted = '✘'
+
+[git_metrics]
+disabled = true
+added_style = 'bold green'
+deleted_style = 'bold red'
+format = '([+$added]($added_style) )([-$deleted]($deleted_style) )'
+
+[package]
+disabled = true
+symbol = 'pkg '
+style = 'bold 208'
+format = '[$symbol$version]($style) '
+
+[nix_shell]
+symbol = '❄ '
+style = 'bold blue'
+format = '[$symbol$state]($style) '
+heuristic = true
+
+[direnv]
+disabled = false
+symbol = 'env '
+style = 'bold orange'
+format = '[$symbol$loaded/$allowed]($style) '
+
+[kubernetes]
+disabled = false
+symbol = '☸ '
+style = 'bold blue'
+format = '[$symbol$context(::$namespace)]($style) '
+
+[[kubernetes.contexts]]
+context_pattern = '.*prod.*'
+context_alias = 'prod'
+style = 'bold red'
+symbol = '☸ '
+
+[[kubernetes.contexts]]
+context_pattern = '.*production.*'
+context_alias = 'prod'
+style = 'bold red'
+symbol = '☸ '
+
+[[kubernetes.contexts]]
+context_pattern = '.*dev.*'
+context_alias = 'dev'
+style = 'bold green'
+symbol = '☸ '
+
+[[kubernetes.contexts]]
+context_pattern = '.*test.*'
+context_alias = 'test'
+style = 'bold yellow'
+symbol = '☸ '
+
+[docker_context]
+symbol = ' '
+style = 'bold blue'
+format = '[$symbol$context]($style) '
+
+[python]
+symbol = 'py '
+style = 'bold yellow'
+format = '[$symbol$pyenv_prefix$version $virtualenv]($style) '
+
+[nodejs]
+symbol = 'node '
+style = 'bold green'
+format = '[$symbol$version]($style) '
+
+[golang]
+symbol = 'go '
+style = 'bold cyan'
+format = '[$symbol$version]($style) '
+
+[cmd_duration]
+min_time = 500
+style = 'bold yellow'
+format = 'took [$duration]($style) '
+
+[jobs]
+symbol = '✦ '
+style = 'bold blue'
+number_threshold = 2
+symbol_threshold = 1
+
+[status]
+disabled = false
+symbol = '✘ '
+style = 'bold red'
+format = '[$symbol$status]($style) '
+
+[time]
+disabled = false
+time_format = '%H:%M'
+style = 'dimmed white'
+format = '[$time]($style)'

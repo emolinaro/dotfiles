@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=WezTerm
+Comment=Open a WezTerm terminal window
+TryExec=wezterm
+Exec=wezterm start --cwd .
+Icon=org.wezfurlong.wezterm
+StartupWMClass=org.wezfurlong.wezterm
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=terminal;shell;console;zsh;
+X-Omarchy-Dock-Click=new
