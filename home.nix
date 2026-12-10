@@ -170,7 +170,7 @@ in
   home.sessionVariables = {
     EDITOR = "nvim";
     DOTFILES = "${config.home.homeDirectory}/.dotfiles";
-    CDPATH = "${config.home.homeDirectory}/Documents/GITHUB";
+    CDPATH = "${config.home.homeDirectory}/GITHUB";
     # GNU ls colors: directories blue, symlinks cyan, executables green.
     LS_COLORS = "di=1;34:ln=1;36:ex=1;32:fi=0";
     NO_MISTAKES_NO_UPDATE_CHECK = "1";
