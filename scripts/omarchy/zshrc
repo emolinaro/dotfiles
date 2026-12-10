@@ -1,0 +1,61 @@
+# Omarchy-local Zsh setup. Bash stays the system login shell.
+export EDITOR=nvim NO_MISTAKES_NO_UPDATE_CHECK=1
+export CDPATH="$HOME/GITHUB"
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$PATH:$HOME/.local/bin" ;;
+esac
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt HIST_IGNORE_DUPS SHARE_HISTORY
+
+autoload -Uz compinit
+compinit
+bindkey -e
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+bindkey '^f' autosuggest-accept
+
+bindkey '\e[H' beginning-of-line
+bindkey '\e[F' end-of-line
+bindkey '\eOH' beginning-of-line
+bindkey '\eOF' end-of-line
+bindkey '\e[1~' beginning-of-line
+bindkey '\e[4~' end-of-line
+bindkey '\e[7~' beginning-of-line
+bindkey '\e[8~' end-of-line
+bindkey '\e[3~' delete-char
+bindkey '\e[5~' history-beginning-search-backward
+bindkey '\e[6~' history-beginning-search-forward
+[[ -n "$terminfo[khome]" ]] && bindkey "$terminfo[khome]" beginning-of-line
+[[ -n "$terminfo[kend]" ]] && bindkey "$terminfo[kend]" end-of-line
+[[ -n "$terminfo[kdch1]" ]] && bindkey "$terminfo[kdch1]" delete-char
+[[ -n "$terminfo[kpp]" ]] && bindkey "$terminfo[kpp]" history-beginning-search-backward
+[[ -n "$terminfo[knp]" ]] && bindkey "$terminfo[knp]" history-beginning-search-forward
+
+# Show Nerd Font icons in a terminal, but leave piped output plain.
+export EZA_ICONS_AUTO=1
+alias ..='cd ..'
+alias ls='eza'
+alias ll='eza -laF'
+alias llo='eza -laF --sort=new'
+alias la='eza -aF'
+alias add='git add .'
+alias push='git push'
+alias pull='git pull'
+alias status='git status'
+alias m='git switch main'
+alias k='kubectl'
+alias grep='grep --color=auto'
+alias dfh='df -h'
+alias cp='cp -i'
+alias mv='mv -i'
+alias rm='rm -i'
+alias vi='nvim'
+alias cpcmd='printf "\033]52;c;%s\007" "$(fc -ln -1 | base64 -w0)"'
+
+if command -v direnv >/dev/null 2>&1; then
+  eval "$(direnv hook zsh)"
+fi
+eval "$(starship init zsh)"
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

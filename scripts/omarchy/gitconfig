@@ -1,0 +1,28 @@
+# Git settings from programs.git in home.nix, for the standalone Omarchy setup.
+[user]
+	name = emolinaro
+	email = 40191802+emolinaro@users.noreply.github.com
+[fetch]
+	prune = true
+[push]
+	autoSetupRemote = true
+[rerere]
+	enabled = true
+	autoUpdate = true
+[merge]
+	conflictStyle = zdiff3
+[worktree]
+	guessRemote = true
+[core]
+	editor = nvim
+	pager = delta
+[commit]
+	verbose = true
+[interactive]
+	diffFilter = delta --color-only
+[credential "https://github.com"]
+	helper = "!gh auth git-credential"
+[delta]
+	navigate = true
+	line-numbers = true
+	side-by-side = false
