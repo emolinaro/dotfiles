@@ -1,6 +1,11 @@
-{ homeDirectory, username, ... }:
+{ pkgs, homeDirectory, username, ... }:
 
 {
+
+  fonts.packages = [
+    pkgs.nerd-fonts.hack
+  ];
+
   # Determinate already manages the Nix daemon, so nix-darwin shouldn't.
   nix.enable = false;
 
