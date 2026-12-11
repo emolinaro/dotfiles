@@ -2,6 +2,13 @@
 
 All notable changes to these dotfiles are documented in this file.
 
+## [0.4.1] - 2026-12-11
+
+### Fixed
+
+- Configure Node.js to use the macOS CA bundle (`/etc/ssl/cert.pem`) so Pi
+  can sign in with a ChatGPT subscription.
+
 ## [0.3.0] - 2026-12-09
 
 Third release. The `em-skills` input follows the repository's default
