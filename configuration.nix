@@ -1,4 +1,9 @@
-{ pkgs, homeDirectory, username, ... }:
+{
+  pkgs,
+  homeDirectory,
+  username,
+  ...
+}:
 
 {
 
@@ -14,6 +19,11 @@
 
   # Avoid re-evaluating all nix-darwin options to generate the local manual and options.json.
   documentation.enable = false;
+
+  environment.variables = {
+    # Pi needs the macOS CA bundle to sign in with a ChatGPT subscription.
+    NODE_EXTRA_CA_CERTS = "/etc/ssl/cert.pem";
+  };
 
   system.primaryUser = username;
   programs.zsh = {
