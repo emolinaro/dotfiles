@@ -78,6 +78,7 @@ in
     with pkgs;
     [
       # cli i use constantly
+      age
       basedpyright
       bash-language-server
       btop
@@ -106,6 +107,7 @@ in
       fzf # fuzzy finder
       gh
       git
+      gitleaks
       gnumake
       go
       golangci-lint
