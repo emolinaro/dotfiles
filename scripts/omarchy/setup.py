@@ -182,11 +182,11 @@ def configure_wezterm_launcher(apply):
     marker = "-- WezTerm launcher (local Omarchy setup)"
     legacy = f'{marker}\no.bind("SUPER + Z", "WezTerm", {{ launch = "{desktop}" }})'
     content = re.sub(rf"(?m)^{re.escape(legacy)}(?:\n|$)", "", original)
-    binding = f'o.rebind("{WEZTERM_KEY}", "WezTerm", {{ launch = "{desktop}" }})'
-    # Earlier installs launched WezTerm directly. Only migrate our marked block.
-    direct = f'o.rebind("{WEZTERM_KEY}", "WezTerm", {{ launch = "wezterm start --cwd ." }})'
+    old_binding = f'o.rebind("{WEZTERM_KEY}", "WezTerm", {{ launch = "{desktop}" }})'
+    # Omarchy requires an executable. Only migrate our marked block.
+    binding = f'o.rebind("{WEZTERM_KEY}", "WezTerm", {{ launch = "wezterm start --cwd ." }})'
     content = re.sub(
-        rf"(?m)^{re.escape(marker)}\n{re.escape(direct)}$",
+        rf"(?m)^{re.escape(marker)}\n{re.escape(old_binding)}$",
         f"{marker}\n{binding}",
         content,
     )
