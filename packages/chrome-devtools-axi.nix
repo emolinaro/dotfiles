@@ -5,7 +5,7 @@ callPackage ./npm-tool.nix {
   version = "0.1.46";
   entryPoint = "dist/bin/chrome-devtools-axi.js";
   hash = "sha256-YhP9z87gIt3J13LGJNPAMShzELeFXdg9K9rfoOm5DfE=";
-  depsHash = "sha256-dyI+scjDW6riXP7se0pOJlUi1/If8MqNysnmT7nOWqE=";
+  depsHash = "sha256-Gno7n3QiJb9xi+pzNp3DFt9t/1qzxHtSIG8ZV0XGBnA=";
   description = "Drive a Chrome browser session over the DevTools protocol";
   homepage = "https://github.com/kunchenguid/chrome-devtools-axi";
 }
