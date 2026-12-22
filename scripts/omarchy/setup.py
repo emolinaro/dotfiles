@@ -182,14 +182,15 @@ def configure_wezterm_launcher(apply):
     marker = "-- WezTerm launcher (local Omarchy setup)"
     legacy = f'{marker}\no.bind("SUPER + Z", "WezTerm", {{ launch = "{desktop}" }})'
     content = re.sub(rf"(?m)^{re.escape(legacy)}(?:\n|$)", "", original)
-    binding = f'o.rebind("{WEZTERM_KEY}", "WezTerm", {{ launch = "{desktop}" }})'
-    # Earlier installs launched WezTerm directly. Only migrate our marked block.
-    direct = f'o.rebind("{WEZTERM_KEY}", "WezTerm", {{ launch = "wezterm start --cwd ." }})'
-    content = re.sub(
-        rf"(?m)^{re.escape(marker)}\n{re.escape(direct)}$",
-        f"{marker}\n{binding}",
-        content,
-    )
+    # Match the dock's GTK launcher. Only migrate our marked block.
+    binding = f'o.rebind("{WEZTERM_KEY}", "WezTerm", {{ launch = "gtk-launch -- {desktop}" }})'
+    for command in (desktop, "wezterm start --cwd ."):
+        old_binding = f'o.rebind("{WEZTERM_KEY}", "WezTerm", {{ launch = "{command}" }})'
+        content = re.sub(
+            rf"(?m)^{re.escape(marker)}\n{re.escape(old_binding)}$",
+            f"{marker}\n{binding}",
+            content,
+        )
     add_binding = binding not in content.splitlines()
     live = None
     if (add_binding or content != original) and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
