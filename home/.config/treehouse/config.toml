@@ -1,5 +1,5 @@
 # Maximum number of worktrees in the pool
-max_trees = 16
+max_trees = 25
 
 # Optional worktree root directory.
 # Empty uses $HOME/.treehouse.
