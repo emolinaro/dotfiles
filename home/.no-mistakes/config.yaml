@@ -3,6 +3,7 @@ agent: pi
 review_agent_timeout: "180m"
 agent_timeout: "90m"
 test_agent_timeout: "60m"
+test_agent_working_timeout: "180m"
 
 test:
   evidence:
