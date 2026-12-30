@@ -148,8 +148,9 @@ sys.stdout.write(Path(__file__).with_name("releases.json").read_text())
             with self.subTest(fence=fence):
                 self.path.write_bytes(prefix + history)
                 notes = (
-                    f"    leading code  \n\n## Changes\n\n {fence}md\n"
+                    f"    leading code  \n\n## Changes\n\n{fence}md\n"
                     f"{fence[:-1]}\n## [9.9.9] - 2030-01-01\n"
+                    f"<!-- literal -->\n[guide]: https://example.com\n {fence}\n"
                 )
                 pages = [[release("v0.4.1"), release("v0.5.0", notes)]]
                 self.assert_result(self.run_generator(pages), 0, stdout=UPDATED)
@@ -157,8 +158,9 @@ sys.stdout.write(Path(__file__).with_name("releases.json").read_text())
                     prefix
                     + (
                         f"## [0.5.0] - 2026-12-30\n\n    leading code  \n\n"
-                        f"### Changes\n\n {fence}md\n{fence[:-1]}\n"
-                        f"## [9.9.9] - 2030-01-01\n {fence}\n\n"
+                        f"### Changes\n\n{fence}md\n{fence[:-1]}\n"
+                        f"## [9.9.9] - 2030-01-01\n<!-- literal -->\n"
+                        f"[guide]: https://example.com\n {fence}\n\n"
                     ).encode()
                     + history
                 )
@@ -167,6 +169,56 @@ sys.stdout.write(Path(__file__).with_name("releases.json").read_text())
                     self.run_generator(pages, "--check"), 0, stdout=UP_TO_DATE
                 )
                 self.assertEqual(self.path.read_bytes(), expected)
+
+    def test_notes_cannot_change_existing_markdown(self):
+        previous = (
+            self.original
+            + b"\nRead the [guide].\n\n[guide]: https://old.example/guide\n"
+            b"\nOld footnote[^guide].\n\n[^guide]: Old footnote text.\n"
+        )
+        for notes, diagnostic in [
+            ("<!--\n```sh\n-->", "raw HTML"),
+            ("<details>\n\nRelease notes", "raw HTML"),
+            ("```sh\necho hello", "unclosed code fence"),
+            ("~~~sh\necho hello", "unclosed code fence"),
+            (
+                "- Example\n  ```sh\n  echo hello\n\nOutside the list.\n```",
+                "indented opening code fence",
+            ),
+            ("[guide]: https://new.example/guide", "reference definition"),
+            ("> [GUIDE]: https://new.example/guide", "reference definition"),
+            ("[release\nnotes]: https://new.example/guide", "reference definition"),
+            ("[^guide]: A footnote", "footnote syntax"),
+            ("New footnote reference[^guide].", "footnote syntax"),
+        ]:
+            for args in [("--check",), ()]:
+                with self.subTest(notes=notes, args=args):
+                    self.path.write_bytes(previous)
+                    pages = [[release("v0.4.1"), release("v0.5.0", notes)]]
+                    result = self.run_generator(pages, *args)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn(
+                        "Unsafe Markdown in release notes for v0.5.0", result.stderr
+                    )
+                    self.assertIn(diagnostic, result.stderr)
+                    self.assertEqual(self.path.read_bytes(), previous)
+
+    def test_unsafe_history_is_not_used_to_find_insertion_points(self):
+        previous = (
+            PREFIX + b"## [0.5.0] - 2026-12-30\n\n<!--\n```sh\n-->\n```\n\n" + HISTORY
+        )
+        self.path.write_bytes(previous)
+        pages = [[release("v0.4.1"), release("v0.5.0"), release("v0.6.0")]]
+        for args in [("--check",), ()]:
+            with self.subTest(args=args):
+                result = self.run_generator(pages, *args)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(
+                    "Unsafe Markdown in CHANGELOG.md: raw HTML", result.stderr
+                )
+                self.assertEqual(self.path.read_bytes(), previous)
 
     def test_incomplete_data_preserves_history(self):
         newest = release("v0.6.0")

@@ -301,8 +301,9 @@ where the time goes.
 
 ## Update the changelog
 
-After publishing a stable GitHub release, run the generator with Python 3
-and an authenticated GitHub CLI, then include the generated diff in a commit.
+After publishing a stable GitHub release, run the generator with Python 3.9
+or newer and an authenticated GitHub CLI (`gh` 2.48.0 or newer, or the
+repo-managed `gh`). Then include the generated diff in a commit.
 
 ```sh
 ./scripts/changelog.py
@@ -315,6 +316,11 @@ order. It uses the release notes and UTC publication dates from `github.com`.
 Existing entries and historical gaps stay unchanged. If the feed is missing
 any recorded release from `v0.4.1` onward, or a new release is missing its
 notes or publication date, the generator exits without writing.
+
+To protect existing entries, both commands reject raw HTML outside fenced
+code and require code fences to open at the start of a line and close
+explicitly. In release notes, use inline links instead of reference
+definitions or footnotes. Correct rejected notes on the GitHub release.
 
 Use `--check` to detect pending additions without writing. It exits with
 status 1 if additions are pending and 0 if the changelog is up to date.

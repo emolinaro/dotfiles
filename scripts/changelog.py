@@ -17,6 +17,8 @@ CURATED_THROUGH = "0.4.1"
 COMPONENT = r"(?:0|[1-9][0-9]*)"
 VERSION = rf"{COMPONENT}(?:\.{COMPONENT}){{2}}"
 ENTRY_HEADING = re.compile(rf"## \[({VERSION})\] - ")
+FENCE_START = re.compile(r"( {0,3})(?:(`{3,})[^`]*|(~{3,}).*)")
+HTML_START = re.compile(r"<(?:[!?]|/?[a-zA-Z][a-zA-Z0-9-]*(?=\s|[>/]|$))")
 
 
 def releases():
@@ -36,41 +38,50 @@ def version_key(version):
     return tuple(map(int, version.split(".")))
 
 
-def fence_after(line, fence):
-    if fence:
-        marker = fence.lstrip(" ")
-        if re.fullmatch(rf" {{0,3}}{marker[0]}{{{len(marker)},}}[ \t]*", line):
-            return None
-        return fence
-    if match := re.fullmatch(r"( {0,3})(?:(`{3,})[^`]*|(~{3,}).*)", line):
-        return match[1] + (match[2] or match[3])
-    return None
-
-
-def nested_notes(body):
-    """Keep release headings below level two, leaving fenced examples alone."""
-    normalized = body.replace("\r\n", "\n").replace("\r", "\n").lstrip("\n")
-    lines = normalized.removesuffix("\n").split("\n")
-    headings = {}
+def markdown_lines(lines, source, *, release_notes=False):
+    error = f"Unsafe Markdown in {source}"
     fence = None
-    for i, line in enumerate(lines):
-        fence = fence_after(line, fence)
-        if not fence and (match := re.match(r" {0,3}(#{1,6})(?=[ \t]|$)", line)):
+    for raw in lines:
+        line = raw.rstrip("\r\n")
+        if fence:
+            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*", line):
+                fence = None
+        elif match := FENCE_START.fullmatch(line):
+            if match[1]:
+                raise ValueError(f"{error}: indented opening code fence")
+            fence = match[2] or match[3]
+        else:
+            if HTML_START.search(line):
+                raise ValueError(f"{error}: raw HTML outside fenced code")
+            if release_notes and ("]:" in line or "[^" in line):
+                raise ValueError(f"{error}: reference definition or footnote syntax")
+            yield raw, True
+            continue
+        yield raw, False
+    if fence:
+        raise ValueError(f"{error}: unclosed code fence")
+
+
+def nested_notes(body, version):
+    """Keep release headings below level two, leaving fenced examples alone."""
+    normalized = body.replace("\r\n", "\n").replace("\r", "\n").strip("\n")
+    lines = normalized.split("\n")
+    headings = {}
+    for i, (line, prose) in enumerate(
+        markdown_lines(lines, f"release notes for v{version}", release_notes=True)
+    ):
+        if prose and (match := re.match(r" {0,3}(#{1,6})(?=[ \t]|$)", line)):
             headings[i] = len(match[1])
     shift = max(0, 3 - min(headings.values(), default=3))
     for i, level in headings.items():
         lines[i] = lines[i].replace("#", "#" * (1 + min(shift, 6 - level)), 1)
-    if fence:
-        lines.append(fence)
-    return "\n".join(lines).rstrip("\n")
+    return "\n".join(lines)
 
 
 def recorded_entries(previous):
-    fence = None
     offset = 0
-    for line in StringIO(previous, newline=""):
-        fence = fence_after(line.rstrip("\r\n"), fence)
-        if not fence and (match := ENTRY_HEADING.match(line)):
+    for line, prose in markdown_lines(StringIO(previous, newline=""), CHANGELOG.name):
+        if prose and (match := ENTRY_HEADING.match(line)):
             yield match[1], offset
         offset += len(line)
 
@@ -80,7 +91,7 @@ def render_release(version, release):
     if not isinstance(body, str) or not body.strip():
         raise ValueError(f"Missing release notes for v{version}")
     day = date.fromisoformat(release["published_at"][:10])
-    return f"## [{version}] - {day}\n\n{nested_notes(body)}\n\n"
+    return f"## [{version}] - {day}\n\n{nested_notes(body, version)}\n\n"
 
 
 def generate(previous, published):

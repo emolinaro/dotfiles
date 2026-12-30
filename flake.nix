@@ -170,7 +170,8 @@
           '';
           changelog = pkgs.runCommand "changelog-test" { nativeBuildInputs = [ pkgs.python3 ]; } ''
             mkdir scripts tests
-            install -m 755 ${./scripts/changelog.py} scripts/changelog.py
+            cp -p ${./scripts/changelog.py} scripts/changelog.py
+            chmod u+w scripts/changelog.py
             patchShebangs --build scripts/changelog.py
             cp ${./tests/test_changelog.py} tests/test_changelog.py
             python3 tests/test_changelog.py
