@@ -51,8 +51,8 @@ nix run ".#nono-runtime-test"
 ```
 
 `.#ci` builds every check for the current system, including `format`, which
-re-runs nixfmt/shfmt in check mode, and `shell-lint`, which runs shellcheck over
-every script.
+re-runs nixfmt/shfmt in check mode, and `shell-lint`, which runs shellcheck on
+`.sh` files.
 
 ## Supported systems
 
@@ -301,9 +301,11 @@ where the time goes.
 
 ## Update the changelog
 
-After publishing a stable GitHub release, run the generator and include the
-resulting diff in a commit. The Nix shell provides Python, the Markdown
-parser and GitHub CLI. Sign in with `gh auth login` if needed.
+After publishing a stable GitHub release, generate `CHANGELOG.md` rather
+than editing it by hand, then commit the diff. From the checkout, enter the
+Nix shell for Python, the Markdown dependencies, and GitHub CLI. If needed,
+run `gh auth login --hostname github.com` inside the shell before running
+the generator.
 
 ```sh
 nix develop .#changelog
@@ -318,18 +320,21 @@ newer).
 The generator adds missing stable `vMAJOR.MINOR.PATCH` releases newer than
 `v0.4.1` in descending version order, even if they were published out of
 order. It uses the release notes and UTC publication dates from `github.com`.
-Existing entries and historical gaps stay unchanged. If the feed is missing
-any recorded release from `v0.4.1` onward, or a new release is missing its
-notes or publication date, the generator exits without writing.
+Existing entries and the historical `v0.4.0` gap stay unchanged. If the feed
+is missing any recorded release from `v0.4.1` onward, or a new release lacks
+notes or a valid publication date, the generator exits without writing.
 
-The generator prefixes note headings with the release version to preserve
-historical links. Both commands keep code examples as written and reject
-raw HTML, unclosed fences that would hide the next entry, and heading anchor
-conflicts. Use inline links instead of reference definitions or footnotes
-in release notes. Correct rejected notes on the GitHub release.
+To protect existing changelog anchors, the generator prefixes release-note
+headings with the version and converts underline-style headings to
+single-line headings. It does not treat code blocks as headings. Both modes
+reject raw HTML, including comments, unclosed fences that would hide the
+next entry, and potential heading anchor conflicts. Use inline links instead
+of reference definitions or footnotes in release notes. Correct rejected
+release notes on the GitHub release.
 
 Use `--check` to detect pending additions without writing. It exits with
-status 1 if additions are pending and 0 if the changelog is up to date.
+status 0 when up to date and 1 when additions are pending or generation
+fails. The diagnostic distinguishes the two.
 
 ## Update packages and agent workflows
 
