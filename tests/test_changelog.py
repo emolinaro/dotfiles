@@ -116,6 +116,25 @@ sys.stdout.write(Path(__file__).with_name("releases.json").read_text())
             self.assert_result(self.run_generator(pages, *args), 0, stdout=UP_TO_DATE)
             self.assertEqual(self.path.read_bytes(), expected)
 
+    def test_published_notes_with_comparison_link(self):
+        # Excerpt from the published v0.5.0 notes; the comparison is an inline link.
+        notes = (
+            "- Raised the Treehouse worktree pool limit to 25 and the no-mistakes "
+            "test agent working timeout to 180 minutes.\n"
+            "- Updated CLI tools and refreshed Nix package hashes.\n\n"
+            "[Full comparison](https://github.com/emolinaro/dotfiles/compare/v0.4.1...v0.5.0)"
+        )
+        pages = [[release("v0.5.0", notes), release("v0.4.1"), release("v0.4.0")]]
+        self.assert_result(self.run_generator(pages, "--check"), 1, stderr=PENDING)
+        self.assertEqual(self.path.read_bytes(), self.original)
+        self.assert_result(self.run_generator(pages), 0, stdout=UPDATED)
+        expected = (
+            PREFIX + b"## [0.5.0] - 2026-12-30\n\n" + notes.encode() + b"\n\n" + HISTORY
+        )
+        self.assertEqual(self.path.read_bytes(), expected)
+        self.assert_result(self.run_generator(pages, "--check"), 0, stdout=UP_TO_DATE)
+        self.assertEqual(self.path.read_bytes(), expected)
+
     def test_late_stable_releases_are_inserted_in_order(self):
         pages = [
             [release("v0.6.1"), release("v0.6.0", draft=True)],
@@ -250,6 +269,7 @@ sys.stdout.write(Path(__file__).with_name("releases.json").read_text())
             ("[release\nnotes]: https://new.example/guide", "reference definition"),
             ("[^guide]: A footnote", "footnote syntax"),
             ("New footnote reference[^guide].", "footnote syntax"),
+            ("An inline footnote.^[Footnote text.]", "footnote syntax"),
         ]:
             for args in [("--check",), ()]:
                 with self.subTest(notes=notes, args=args):

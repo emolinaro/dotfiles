@@ -72,7 +72,9 @@ def nested_notes(body, version):
     env = {}
     source = f"release notes for v{version}"
     headings = markdown_headings(notes, source, env)
-    if env.get("references") or env.get("footnotes"):
+    # The plugin can initialize empty footnote maps in notes without footnotes.
+    footnotes = env.get("footnotes", {})
+    if env.get("references") or footnotes.get("refs") or footnotes.get("list"):
         raise ValueError(
             f"Unsafe Markdown in {source}: reference definition or footnote syntax"
         )
