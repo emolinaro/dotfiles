@@ -83,6 +83,8 @@ in
       bash-language-server
       btop
       bun
+      cargo
+      clippy
       aicPackage
       axiToolsPackage
       # Keep GNU tools prefixed on macOS without exposing gtimeout on PATH.
@@ -138,6 +140,9 @@ in
       ripgrep # fast search
       rsync # GNU rsync; macOS ships openrsync (protocol 29) which lacks newer flags
       ruff
+      rust-analyzer
+      rustc
+      rustfmt
       shellcheck
       shfmt
       stern
