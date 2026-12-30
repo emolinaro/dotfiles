@@ -301,14 +301,19 @@ where the time goes.
 
 ## Update the changelog
 
-After publishing a stable GitHub release, run the generator with Python 3.9
-or newer and an authenticated GitHub CLI (`gh` 2.48.0 or newer, or the
-repo-managed `gh`). Then include the generated diff in a commit.
+After publishing a stable GitHub release, run the generator and include the
+resulting diff in a commit. The Nix shell provides Python, the Markdown
+parser and GitHub CLI. Sign in with `gh auth login` if needed.
 
 ```sh
+nix develop .#changelog
 ./scripts/changelog.py
 ./scripts/changelog.py --check
 ```
+
+Outside the Nix shell, use Python 3.10 or newer with `markdown-it-py` 4.0
+and `mdit-py-plugins` 0.5, and an authenticated GitHub CLI (`gh` 2.48.0 or
+newer).
 
 The generator adds missing stable `vMAJOR.MINOR.PATCH` releases newer than
 `v0.4.1` in descending version order, even if they were published out of
@@ -317,10 +322,11 @@ Existing entries and historical gaps stay unchanged. If the feed is missing
 any recorded release from `v0.4.1` onward, or a new release is missing its
 notes or publication date, the generator exits without writing.
 
-To protect existing entries, both commands reject raw HTML outside fenced
-code and require code fences to open at the start of a line and close
-explicitly. In release notes, use inline links instead of reference
-definitions or footnotes. Correct rejected notes on the GitHub release.
+The generator prefixes note headings with the release version to preserve
+historical links. Both commands keep code examples as written and reject
+raw HTML, unclosed fences that would hide the next entry, and heading anchor
+conflicts. Use inline links instead of reference definitions or footnotes
+in release notes. Correct rejected notes on the GitHub release.
 
 Use `--check` to detect pending additions without writing. It exits with
 status 1 if additions are pending and 0 if the changelog is up to date.

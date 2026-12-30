@@ -108,7 +108,7 @@ sys.stdout.write(Path(__file__).with_name("releases.json").read_text())
         self.assert_result(self.run_generator(pages), 0, stdout=UPDATED)
         expected = (
             PREFIX + b"## [0.10.0] - 2026-12-30\n\nNotes\n\n"
-            b"## [0.5.0] - 2026-12-30\n\n### Changes\n\n~~~md\n# example\n~~~\n\n"
+            b"## [0.5.0] - 2026-12-30\n\n### v0.5.0: Changes\n\n~~~md\n# example\n~~~\n\n"
             + HISTORY
         )
         self.assertEqual(self.path.read_bytes(), expected)
@@ -158,7 +158,7 @@ sys.stdout.write(Path(__file__).with_name("releases.json").read_text())
                     prefix
                     + (
                         f"## [0.5.0] - 2026-12-30\n\n    leading code  \n\n"
-                        f"### Changes\n\n{fence}md\n{fence[:-1]}\n"
+                        f"### v0.5.0: Changes\n\n{fence}md\n{fence[:-1]}\n"
                         f"## [9.9.9] - 2030-01-01\n<!-- literal -->\n"
                         f"[guide]: https://example.com\n {fence}\n\n"
                     ).encode()
@@ -169,6 +169,65 @@ sys.stdout.write(Path(__file__).with_name("releases.json").read_text())
                     self.run_generator(pages, "--check"), 0, stdout=UP_TO_DATE
                 )
                 self.assertEqual(self.path.read_bytes(), expected)
+
+    def test_literal_markdown_examples_are_preserved(self):
+        for notes in [
+            "Fixed rendering of `Vec<T>`, `]:` and `[^`.",
+            "- ~~~md\n  ## Example\n  ~~~",
+            "  ```md\n  ## Example\n  ```",
+            "> ~~~md\n> ## Example\n> ~~~",
+        ]:
+            with self.subTest(notes=notes):
+                self.path.write_bytes(self.original)
+                pages = [[release("v0.4.1"), release("v0.5.0", notes)]]
+                self.assert_result(
+                    self.run_generator(pages, "--check"), 1, stderr=PENDING
+                )
+                self.assertEqual(self.path.read_bytes(), self.original)
+                self.assert_result(self.run_generator(pages), 0, stdout=UPDATED)
+                expected = (
+                    PREFIX
+                    + f"## [0.5.0] - 2026-12-30\n\n{notes}\n\n".encode()
+                    + HISTORY
+                )
+                self.assertEqual(self.path.read_bytes(), expected)
+                self.assert_result(
+                    self.run_generator(pages, "--check"), 0, stdout=UP_TO_DATE
+                )
+
+    def test_scoped_note_headings_preserve_historical_anchors(self):
+        previous = (
+            PREFIX + b"## [0.4.1] - 2026-12-11\n\n### Fixed\n\nCurated notes.\n\n"
+            b"## [0.3.0] - 2026-12-09\n\n### FIXED\n\n[First](#fixed), [second](#fixed-1).\n"
+        )
+        self.path.write_bytes(previous)
+        notes = "Fixed\n=====\n\n> ## Fixed\n\n- More  \n  fixes\n  -----\n\n## Fixed"
+        pages = [[release("v0.4.1"), release("v0.5.0", notes)]]
+        self.assert_result(self.run_generator(pages, "--check"), 1, stderr=PENDING)
+        self.assertEqual(self.path.read_bytes(), previous)
+        self.assert_result(self.run_generator(pages), 0, stdout=UPDATED)
+        expected = (
+            PREFIX + b"## [0.5.0] - 2026-12-30\n\n### v0.5.0: Fixed\n\n"
+            b"> #### v0.5.0: Fixed\n\n- #### v0.5.0: More fixes\n\n#### v0.5.0: Fixed\n\n"
+            + previous.removeprefix(PREFIX)
+        )
+        self.assertEqual(self.path.read_bytes(), expected)
+        self.assert_result(self.run_generator(pages, "--check"), 0, stdout=UP_TO_DATE)
+
+    def test_new_headings_cannot_take_existing_anchors(self):
+        pages = [[release("v0.4.1"), release("v0.5.0", "# Fixed-1")]]
+        for headings in (
+            b"### v0.5.0: Fixed\n\n### v0.5.0: Fixed\n",
+            b"### [0.5.0] - 2026-12-30\n",
+        ):
+            previous = self.original + b"\n" + headings
+            for args in [("--check",), ()]:
+                with self.subTest(headings=headings, args=args):
+                    self.path.write_bytes(previous)
+                    result = self.run_generator(pages, *args)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn("heading anchor conflict", result.stderr)
+                    self.assertEqual(self.path.read_bytes(), previous)
 
     def test_notes_cannot_change_existing_markdown(self):
         previous = (
@@ -183,9 +242,10 @@ sys.stdout.write(Path(__file__).with_name("releases.json").read_text())
             ("~~~sh\necho hello", "unclosed code fence"),
             (
                 "- Example\n  ```sh\n  echo hello\n\nOutside the list.\n```",
-                "indented opening code fence",
+                "unclosed code fence",
             ),
             ("[guide]: https://new.example/guide", "reference definition"),
+            ("[guide]: javascript:alert(1)", "reference definition"),
             ("> [GUIDE]: https://new.example/guide", "reference definition"),
             ("[release\nnotes]: https://new.example/guide", "reference definition"),
             ("[^guide]: A footnote", "footnote syntax"),
