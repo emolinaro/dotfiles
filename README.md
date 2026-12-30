@@ -299,6 +299,21 @@ every file in the store and is the slowest step by far, usually for the
 smallest win. Each step now reports how long it took, so the next run tells you
 where the time goes.
 
+## Update the changelog
+
+After publishing a stable GitHub release, run the generator with Python 3
+and an authenticated GitHub CLI, then include the generated diff in a commit.
+
+```sh
+./scripts/changelog.py
+./scripts/changelog.py --check
+```
+
+The generator adds published `vMAJOR.MINOR.PATCH` releases newer than the
+first version in `CHANGELOG.md`. It uses the GitHub release notes and UTC
+publication dates. Existing entries and historical gaps stay unchanged.
+Use `--check` alone to detect pending additions without writing any files.
+
 ## Update packages and agent workflows
 
 Nix records the exact revisions of package collections and external agent
