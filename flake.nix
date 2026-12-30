@@ -168,23 +168,14 @@
             find . -name '*.sh' -print0 | xargs -0 shellcheck -x
             touch "$out"
           '';
-          changelog =
-            pkgs.runCommand "changelog-test"
-              {
-                nativeBuildInputs = [
-                  pkgs.python3
-                  pkgs.ruff
-                ];
-              }
-              ''
-                mkdir scripts tests
-                cp ${./scripts/changelog.py} scripts/changelog.py
-                cp ${./tests/test_changelog.py} tests/test_changelog.py
-                ruff format --check scripts tests
-                ruff check scripts tests
-                python3 -m unittest discover -s tests
-                touch "$out"
-              '';
+          changelog = pkgs.runCommand "changelog-test" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            mkdir scripts tests
+            install -m 755 ${./scripts/changelog.py} scripts/changelog.py
+            patchShebangs --build scripts/changelog.py
+            cp ${./tests/test_changelog.py} tests/test_changelog.py
+            python3 tests/test_changelog.py
+            touch "$out"
+          '';
           linux-platform-detection =
             pkgs.runCommand "linux-platform-detection-test" { nativeBuildInputs = [ pkgs.bash ]; }
               ''

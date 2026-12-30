@@ -309,10 +309,15 @@ and an authenticated GitHub CLI, then include the generated diff in a commit.
 ./scripts/changelog.py --check
 ```
 
-The generator adds published `vMAJOR.MINOR.PATCH` releases newer than the
-first version in `CHANGELOG.md`. It uses the GitHub release notes and UTC
-publication dates. Existing entries and historical gaps stay unchanged.
-Use `--check` alone to detect pending additions without writing any files.
+The generator adds missing stable `vMAJOR.MINOR.PATCH` releases newer than
+`v0.4.1` in descending version order, even if they were published out of
+order. It uses the release notes and UTC publication dates from `github.com`.
+Existing entries and historical gaps stay unchanged. If the feed is missing
+any recorded release from `v0.4.1` onward, or a new release is missing its
+notes or publication date, the generator exits without writing.
+
+Use `--check` to detect pending additions without writing. It exits with
+status 1 if additions are pending and 0 if the changelog is up to date.
 
 ## Update packages and agent workflows
 
