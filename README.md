@@ -14,6 +14,11 @@ setup, cloud and container tooling, managed agent extensions, isolated
 worktree workflows, and local validation before changes are completed. Push,
 pull request, merge, and deployment actions always require explicit approval.
 
+Home Manager installs Rust alongside Go on macOS and Linux. The shared Rust
+tools (`rustc`, `cargo`, `clippy`, `rustfmt`, and `rust-analyzer`) come from each
+platform's pinned Nixpkgs input, so no Rustup setup is needed. If a project needs
+a different Rust toolchain, use the project's own development environment.
+
 ## Agent sandbox
 
 Use direct clients normally; use `*-nono` for isolated runs. For unattended
