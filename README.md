@@ -51,8 +51,8 @@ nix run ".#nono-runtime-test"
 ```
 
 `.#ci` builds every check for the current system, including `format`, which
-re-runs nixfmt/shfmt in check mode, and `shell-lint`, which runs shellcheck over
-every script.
+re-runs nixfmt/shfmt in check mode, and `shell-lint`, which runs shellcheck on
+`.sh` files.
 
 ## Supported systems
 
@@ -298,6 +298,28 @@ Hard-linking duplicate files is **opt-in** because `nix store optimise` stats
 every file in the store and is the slowest step by far, usually for the
 smallest win. Each step now reports how long it took, so the next run tells you
 where the time goes.
+
+## Update the changelog
+
+After publishing a stable GitHub release, generate `CHANGELOG.md` rather
+than editing it by hand, then commit the diff. From the checkout, enter the
+Nix shell for Python, the Markdown dependencies, and GitHub CLI. If needed,
+run `gh auth login --hostname github.com` inside the shell before running
+the generator.
+
+```sh
+nix develop .#changelog
+./scripts/changelog.py
+./scripts/changelog.py --check
+```
+
+Outside the Nix shell, use Python 3.10 or newer with `markdown-it-py` 4.0
+and `mdit-py-plugins` 0.5, and an authenticated GitHub CLI (`gh` 2.48.0 or
+newer).
+
+Use `--check` to detect pending additions without writing. It exits with
+status 0 when up to date and 1 when additions are pending or generation
+fails. The diagnostic distinguishes the two.
 
 ## Update packages and agent workflows
 

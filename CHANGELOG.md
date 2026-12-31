@@ -2,6 +2,21 @@
 
 All notable changes to these dotfiles are documented in this file.
 
+## [0.5.0] - 2026-12-30
+
+### Highlights
+
+- Home Manager now installs Rust alongside Go on macOS and Linux. The pinned toolchain includes `rustc`, Cargo, Clippy, rustfmt and rust-analyzer. No Rustup setup is needed. See #47.
+- Added `age` and Gitleaks on macOS, Linux and native Omarchy. See #46.
+- Fixed the Omarchy Super+Return shortcut to open WezTerm through its desktop launcher.
+
+### Other changes
+
+- Raised the Treehouse worktree pool limit to 25 and the no-mistakes test agent working timeout to 180 minutes.
+- Updated CLI tools and refreshed Nix package hashes.
+
+[Full comparison](https://github.com/emolinaro/dotfiles/compare/v0.4.1...v0.5.0)
+
 ## [0.4.1] - 2026-12-11
 
 ### Fixed

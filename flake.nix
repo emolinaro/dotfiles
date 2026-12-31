@@ -115,6 +115,13 @@
           wrapperModule = ./runtime/nono-agent-wrappers.nix;
         };
 
+      changelogPython =
+        pkgs:
+        pkgs.python3.withPackages (ps: [
+          ps.markdown-it-py
+          ps.mdit-py-plugins
+        ]);
+
       checksForSystem =
         system:
         let
@@ -166,6 +173,15 @@
           shell-lint = pkgs.runCommand "shell-lint-check" { nativeBuildInputs = [ pkgs.shellcheck ]; } ''
             cd ${lintSrc}
             find . -name '*.sh' -print0 | xargs -0 shellcheck -x
+            touch "$out"
+          '';
+          changelog = pkgs.runCommand "changelog-test" { nativeBuildInputs = [ (changelogPython pkgs) ]; } ''
+            mkdir scripts tests
+            cp -p ${./scripts/changelog.py} scripts/changelog.py
+            chmod u+w scripts/changelog.py
+            patchShebangs --build scripts/changelog.py
+            cp ${./tests/test_changelog.py} tests/test_changelog.py
+            python3 tests/test_changelog.py
             touch "$out"
           '';
           linux-platform-detection =
@@ -330,6 +346,20 @@
         };
       });
       checks = forAllSystems checksForSystem;
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
+        {
+          changelog = pkgs.mkShell {
+            packages = [
+              (changelogPython pkgs)
+              pkgs.gh
+            ];
+          };
+        }
+      );
 
       # Combined formatter: Nix via nixfmt (RFC style), shell via shfmt.
       formatter = forAllSystems (
