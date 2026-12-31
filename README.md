@@ -317,21 +317,6 @@ Outside the Nix shell, use Python 3.10 or newer with `markdown-it-py` 4.0
 and `mdit-py-plugins` 0.5, and an authenticated GitHub CLI (`gh` 2.48.0 or
 newer).
 
-The generator adds missing stable `vMAJOR.MINOR.PATCH` releases newer than
-`v0.4.1` in descending version order, even if they were published out of
-order. It uses the release notes and UTC publication dates from `github.com`.
-Existing entries and the historical `v0.4.0` gap stay unchanged. If the feed
-is missing any recorded release from `v0.4.1` onward, or a new release lacks
-notes or a valid publication date, the generator exits without writing.
-
-To protect existing changelog anchors, the generator prefixes release-note
-headings with the version and converts underline-style headings to
-single-line headings. It does not treat code blocks as headings. Both modes
-reject raw HTML, including comments, unclosed fences that would hide the
-next entry, and potential heading anchor conflicts. Use inline links instead
-of reference definitions or footnotes in release notes. Correct rejected
-release notes on the GitHub release.
-
 Use `--check` to detect pending additions without writing. It exits with
 status 0 when up to date and 1 when additions are pending or generation
 fails. The diagnostic distinguishes the two.
