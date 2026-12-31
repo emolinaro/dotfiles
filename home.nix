@@ -194,6 +194,10 @@ in
     # and stop the explicit ~/.zprofile (OrbStack hook) from loading.
     # Keep zsh files in $HOME to preserve that behavior.
     dotDir = config.home.homeDirectory;
+    envExtra = ''
+      # Keep Nix tools ahead of cargo install binaries, even in nested shells.
+      path=("''${(@)path:#$HOME/.cargo/bin}" "$HOME/.cargo/bin")
+    '';
     autosuggestion.enable = true; # ghost text from history
     syntaxHighlighting.enable = true; # commands turn green when valid
     initContent = ''
