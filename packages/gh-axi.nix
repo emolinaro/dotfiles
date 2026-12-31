@@ -2,10 +2,10 @@
 { callPackage, lib }:
 callPackage ./npm-tool.nix {
   pname = "gh-axi";
-  version = "0.1.55";
+  version = "0.1.58";
   entryPoint = "dist/bin/gh-axi.js";
-  hash = "sha256-ogD2/iyDpAt9pqWm2gerXVaYwJIirGTgz9ckbHfMxc0=";
-  depsHash = "sha256-DxoM04/DQnLCRAm5BMgU+vMGYkOJpKB7idXudQ27+4U=";
+  hash = "sha256-h1u9M/z7GU7bGRCrFbJv81PYlI7h9Kxk8jiq6tl9Cko=";
+  depsHash = "sha256-dbH4LP1HATnMIrFopD/VafrRMQkBmrc0Rbyj8EG91Mc=";
   description = "GitHub operations across issues, pull requests, workflows and releases";
   homepage = "https://github.com/kunchenguid/gh-axi";
 }

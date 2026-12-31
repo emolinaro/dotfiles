@@ -2,10 +2,10 @@
 { callPackage, lib }:
 callPackage ./npm-tool.nix {
   pname = "lavish-axi";
-  version = "0.1.102";
+  version = "0.1.104";
   entryPoint = "dist/cli.mjs";
-  hash = "sha256-b7/4SzdLx6vmCY4vBbKsHoOT4EBiGjHjrhT4WNSd2HM=";
-  depsHash = "sha256-KaAa4rM6fr5r7nqaK9NZPvDU1/x2jcQzbRYrNNha5q0=";
+  hash = "sha256-MYvWaArLG0xJ/VYr5lZLZW1YjnAJaRYbvC6GYnMUS9U=";
+  depsHash = "sha256-gYrA6pQtKBjBCRERMZseKebN6xvAUsaaqZPF2xJMdkg=";
   description = "Render agent responses as reviewable HTML artifacts";
   homepage = "https://github.com/kunchenguid/lavish-axi";
 }
