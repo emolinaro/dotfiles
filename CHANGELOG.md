@@ -2,6 +2,22 @@
 
 All notable changes to these dotfiles are documented in this file.
 
+## [0.6.0] - 2027-01-02
+
+### v0.6.0: Highlights
+
+- Home Manager installs [Pi Preview](https://github.com/emolinaro/pi-preview) on macOS and Linux. Start Pi with `pi --tui-mode fullscreen` and run `/preview README.md` to open a file beside the conversation.
+- Pi and `pi-nono` share a 33% preview pane, persistent tabs, Git change markers, automatic image handling and Neovim integration. Use F6 to switch focus, F7/F8 to resize and F9/F10 to switch tabs.
+
+### v0.6.0: Upgrade
+
+If you already maintain a separate `~/.pi/agent/pi-preview.json`, move it to a backup before rebuilding so Home Manager can link the shared settings. Existing Pi Preview package registrations are preserved.
+
+### v0.6.0: Other changes
+
+- Keep Nix tools ahead of Cargo binaries in zsh.
+- Refresh flake inputs and agent CLI packages, including gh-axi 0.1.59 and quota-axi 0.1.78.
+
 ## [0.5.0] - 2026-12-30
 
 ### Highlights
