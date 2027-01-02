@@ -535,6 +535,8 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".pi/agent/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
+  home.file.".pi/agent/pi-preview.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.pi/agent/pi-preview.json";
   home.file.".pi/agent/themes/dark-bright-dim.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.pi/agent/themes/dark-bright-dim.json";
   home.file.".config/opencode/opencode.json".text = builtins.toJSON {
@@ -613,6 +615,28 @@ in
         ${lib.getExe nonoPackage} profile validate --strict \
           "${nonoProfiles}/$profile.json"
       done
+    fi
+  '';
+
+  home.activation.piPreview = lib.hm.dag.entryAfter [ "installPackages" ] ''
+    if [[ -z "''${DRY_RUN:-}" ]]; then
+      pi_settings="$HOME/.pi/agent/settings.json"
+      pi_preview="git:github.com/emolinaro/pi-preview"
+      if [[ ! -f "$pi_settings" ]] || ! ${lib.getExe pkgs.jq} -e --arg pkg "$pi_preview" '
+        any(.packages[]? | if type == "object" then .source else . end;
+          . == $pkg or startswith($pkg + "@"))
+      ' "$pi_settings" >/dev/null; then
+        (
+          cd "$HOME"
+          export PATH="${
+            lib.makeBinPath [
+              pkgs.git
+              pkgs.nodejs
+            ]
+          }:$PATH"
+          ${agentExecutables.pi} install "$pi_preview"
+        )
+      fi
     fi
   '';
 

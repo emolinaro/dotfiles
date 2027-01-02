@@ -315,6 +315,7 @@ pkgs.runCommand "nono-agent-wrappers-test"
       "$HOME/.config/opencode/AGENTS.md" \
       "$HOME/.config/opencode/opencode.json" \
       "$HOME/.pi/agent/AGENTS.md" \
+      "$HOME/.pi/agent/pi-preview.json" \
       "$HOME/.pi/agent/settings.json"
     cat > "$HOME/.config/git/config" <<'EOF'
     [user]

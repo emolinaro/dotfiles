@@ -147,6 +147,10 @@ in
         target = ".pi/agent/AGENTS.md";
       }
       {
+        source = ".pi/agent/pi-preview.json";
+        target = ".pi/agent/pi-preview.json";
+      }
+      {
         source = ".pi/agent/settings.json";
         target = ".pi/agent/settings.json";
       }

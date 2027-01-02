@@ -1,0 +1,17 @@
+{
+  "backend": "auto",
+  "layout": { "width": "33%" },
+  "persistTabs": true,
+  "git": true,
+  "images": { "mode": "auto" },
+  "neovim": { "useUserConfig": true, "executable": "nvim" },
+  "keybindings": {
+    "toggleFocus": "f6",
+    "smaller": "f7",
+    "larger": "f8",
+    "send": "f4",
+    "full": "f5",
+    "prev": "f9",
+    "next": "f10"
+  }
+}

@@ -268,6 +268,7 @@ pkgs.runCommand "nono-profiles-test"
       and (.filesystem.read | contains([
         "$DOTFILES_HOST_HOME/.cache/axi-tools",
         "$DOTFILES_HOST_HOME/.pi/agent/AGENTS.md",
+        "$DOTFILES_HOST_HOME/.pi/agent/pi-preview.json",
         "$DOTFILES_HOST_HOME/.pi/agent/settings.json"
       ]))
       and .platform_overrides.macos.environment.set_vars.OPENSSL_CONF == "/private/etc/ssl/openssl.cnf"
