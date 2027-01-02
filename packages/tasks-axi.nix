@@ -5,7 +5,7 @@ callPackage ./npm-tool.nix {
   version = "0.2.6";
   entryPoint = "dist/bin/tasks-axi.js";
   hash = "sha256-kzQv5sga9RZpvYonP56ImjY0KISHc8yQe64fcak5Cdk=";
-  depsHash = "sha256-XpW2Fdg+Oji+sXAvsa4MjALtg5UkSNAxknwV9WYeoPg=";
+  depsHash = "sha256-I/E268n1n3CpaMvCu22RHN42qc79eMgUo1jsDNY5BxY=";
   description = "Manage a task backlog with dependencies and a ready queue";
   homepage = "https://github.com/kunchenguid/tasks-axi";
 }
